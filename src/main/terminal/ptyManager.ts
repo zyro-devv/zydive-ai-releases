@@ -1,4 +1,5 @@
 import { spawn, ChildProcessWithoutNullStreams } from "child_process";
+import fs from "fs";
 
 export class TerminalManager {
   private proc: ChildProcessWithoutNullStreams | null = null;
@@ -16,16 +17,42 @@ export class TerminalManager {
     this.onExitCallback = onExit;
     this.recentOutput = "";
 
-    const shell = process.platform === "win32" ? "powershell.exe" : "bash";
-    const args =
-      process.platform === "win32"
-        ? ["-NoLogo", "-NoExit", "-ExecutionPolicy", "Bypass"]
-        : [];
+    let shell: string;
+    let args: string[];
+    if (process.platform === "win32") {
+      const sysRoot = process.env.SystemRoot || process.env.windir || "C:\\Windows";
+      const psPath = sysRoot + "\\System32\\WindowsPowerShell\\v1.0\\powershell.exe";
+      const cmdFallback = process.env.ComSpec || "C:\\Windows\\System32\\cmd.exe";
+      if (fs.existsSync(psPath)) {
+        shell = psPath;
+        args = ["-NoLogo", "-NoExit", "-ExecutionPolicy", "Bypass"];
+      } else {
+        shell = cmdFallback;
+        args = [];
+      }
+    } else {
+      shell = process.env.SHELL || "/bin/bash";
+      args = [];
+    }
 
-    this.proc = spawn(shell, args, {
-      cwd: cwd || process.cwd(),
-      env: { ...process.env, TERM: "xterm-256color" },
-      stdio: "pipe",
+    try {
+      this.proc = spawn(shell, args, {
+        cwd: cwd || process.cwd(),
+        env: { ...process.env, TERM: "xterm-256color" },
+        stdio: "pipe",
+      });
+    } catch (err) {
+      this.proc = null;
+      this.onExitCallback?.(-1);
+      throw err;
+    }
+
+    this.proc.on("error", (err: Error) => {
+      const msg = "[terminal error] " + (err?.message || String(err)) + "\n";
+      this.appendOutput(msg);
+      this.onDataCallback?.(msg);
+      this.onExitCallback?.(-1);
+      this.proc = null;
     });
 
     this.proc.stdout.on("data", (buf: Buffer) => {

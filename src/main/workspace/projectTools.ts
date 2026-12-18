@@ -62,6 +62,7 @@ export function createStarterProjectFolder(
 }
 
 export function ensureProjectRulesFile(folder: string, stack = "auto"): string {
+  fs.mkdirSync(folder, { recursive: true });
   const rulesPath = path.join(folder, ".zydiverules");
   if (!fs.existsSync(rulesPath)) {
     fs.writeFileSync(rulesPath, RULES_TEMPLATES[stack] || RULES_TEMPLATES.auto, "utf8");

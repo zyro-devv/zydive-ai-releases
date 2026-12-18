@@ -10,22 +10,32 @@ export function registerTerminalIpc(): void {
       if (typeof cwd !== "string" || !cwd) {
         return errResult(requestId, "INVALID_PAYLOAD", "terminal.start expects a cwd path string.", "Missing cwd");
       }
-      terminalManager.start(
-        cwd,
-        (chunk: string) => {
-          try {
-            const win = BrowserWindow.getAllWindows()[0];
-            if (win && !win.isDestroyed()) {
-              win.webContents.send(IPC.terminal.data, chunk);
-            }
-          } catch {
-            // Window may have closed mid-stream
+      const sendChunk = (chunk: string): void => {
+        try {
+          const win = BrowserWindow.getAllWindows()[0];
+          if (win && !win.isDestroyed()) {
+            win.webContents.send(IPC.terminal.data, chunk);
           }
-        },
-        (_code: number | null) => {
-          // Exit callback — terminal ended
+        } catch {
+          // Window may have closed mid-stream
         }
-      );
+      };
+      try {
+        terminalManager.start(
+          cwd,
+          sendChunk,
+          (_code: number | null) => {
+            // Exit callback — terminal ended
+          }
+        );
+      } catch (spawnErr) {
+        return errResult(
+          requestId,
+          "TERMINAL_SPAWN_FAILED",
+          "Check that the shell executable exists and cwd is a valid directory.",
+          spawnErr instanceof Error ? spawnErr.message : String(spawnErr)
+        );
+      }
       return okResult(requestId, { ok: true });
     } catch (err) {
       return errResult(requestId, "TERMINAL_START_FAILED", "Check that the cwd path exists and the shell is available.", err instanceof Error ? err.message : String(err));
