@@ -23,6 +23,36 @@ const contractsPath = join(root, "src", "shared", "contracts", "ipcChannels.ts")
 if (!existsSync(contractsPath)) { fail("contracts file missing"); process.exit(1); }
 const contractsRaw = readText(contractsPath);
 
+function parseIpcObject(src) {
+  const m = src.match(/const\s+IPC\s*=\s*\{([\s\S]*?)\}\s*as\s*const\s*;/);
+  if (!m) return null;
+  const body = m[1];
+  const result = new Map();
+  const groupRe = /([a-zA-Z]+)\s*:\s*\{([^}]*)\}/g;
+  let gm;
+  while ((gm = groupRe.exec(body)) !== null) {
+    const group = gm[1];
+    const groupBody = gm[2];
+    const valRe = /([a-zA-Z]+)\s*:\s*"([^"]+)"/g;
+    let vm;
+    if (!result.has(group)) result.set(group, new Map());
+    while ((vm = valRe.exec(groupBody)) !== null) {
+      result.get(group).set(vm[1], vm[2]);
+    }
+  }
+  return result;
+}
+
+const contractsIpc = parseIpcObject(contractsRaw);
+if (!contractsIpc) { fail("could not parse contracts IPC object"); process.exit(1); }
+
+const refToValue = new Map();
+for (const [group, methods] of contractsIpc) {
+  for (const [method, value] of methods) {
+    refToValue.set(group + "." + method, value);
+  }
+}
+
 const eventMatch = contractsRaw.match(/export\s+type\s+IpcEventChannel\s*=([\s\S]*?);/);
 const eventChannels = new Set();
 if (eventMatch) {
@@ -30,11 +60,17 @@ if (eventMatch) {
   const evRe = /typeof\s+IPC\.([a-zA-Z]+)\.([a-zA-Z]+)/g;
   let em;
   while ((em = evRe.exec(ev)) !== null) {
-    eventChannels.add(em[1] + ":" + em[2].replace(/([A-Z])/g, "-$1").toLowerCase());
+    const refKey = em[1] + "." + em[2];
+    const actualValue = refToValue.get(refKey);
+    if (actualValue) eventChannels.add(actualValue);
+    else fail("IpcEventChannel references unknown IPC ref: " + refKey);
   }
 }
 
-const allChannels = [...new Set([...contractsRaw.matchAll(/"([a-z]+:[a-z-]+)"/g)].map(m => m[1]))];
+const allChannels = [];
+for (const [, methods] of contractsIpc) {
+  for (const [, value] of methods) allChannels.push(value);
+}
 const invokeChannels = allChannels.filter(ch => !eventChannels.has(ch));
 process.stdout.write("Contracts invoke channels (" + invokeChannels.length + "), event channels (" + eventChannels.size + ")\n");
 if (eventChannels.size > 0) info("Event channels: " + [...eventChannels].sort().join(", "));
@@ -46,9 +82,18 @@ for (const f of mainFiles) {
   const raw = readText(f);
   const re = /ipcMain\.handle\s*\(\s*IPC\.([a-zA-Z]+)\.([a-zA-Z]+)/g;
   let m;
-  while ((m = re.exec(raw)) !== null) mainHandlers.add(m[1] + ":" + m[2].replace(/([A-Z])/g, "-$1").toLowerCase());
+  while ((m = re.exec(raw)) !== null) {
+    const refKey = m[1] + "." + m[2];
+    const actualValue = refToValue.get(refKey);
+    if (actualValue) mainHandlers.add(actualValue);
+    else fail("unknown IPC ref in main handler: " + refKey + " in " + f);
+  }
   const reSend = /webContents\.send\s*\(\s*IPC\.([a-zA-Z]+)\.([a-zA-Z]+)/g;
-  while ((m = reSend.exec(raw)) !== null) mainEventSenders.add(m[1] + ":" + m[2].replace(/([A-Z])/g, "-$1").toLowerCase());
+  while ((m = reSend.exec(raw)) !== null) {
+    const refKey = m[1] + "." + m[2];
+    const actualValue = refToValue.get(refKey);
+    if (actualValue) mainEventSenders.add(actualValue);
+  }
   const reLit = /ipcMain\.handle\s*\(\s*["'`]([a-z]+:[a-z-]+)["'`]/g;
   while ((m = reLit.exec(raw)) !== null) fail("hardcoded ipcMain.handle: " + m[1] + " in " + f);
 }
@@ -60,9 +105,19 @@ for (const f of preloadFiles) {
   const raw = readText(f);
   const reInv = /ipcRenderer\.invoke\s*\(\s*IPC\.([a-zA-Z]+)\.([a-zA-Z]+)/g;
   let m;
-  while ((m = reInv.exec(raw)) !== null) preloadInvoke.add(m[1] + ":" + m[2].replace(/([A-Z])/g, "-$1").toLowerCase());
+  while ((m = reInv.exec(raw)) !== null) {
+    const refKey = m[1] + "." + m[2];
+    const actualValue = refToValue.get(refKey);
+    if (actualValue) preloadInvoke.add(actualValue);
+    else fail("unknown IPC ref in preload invoke: " + refKey + " in " + f);
+  }
   const reOn = /ipcRenderer\.on\s*\(\s*IPC\.([a-zA-Z]+)\.([a-zA-Z]+)/g;
-  while ((m = reOn.exec(raw)) !== null) preloadEvent.add(m[1] + ":" + m[2].replace(/([A-Z])/g, "-$1").toLowerCase());
+  while ((m = reOn.exec(raw)) !== null) {
+    const refKey = m[1] + "." + m[2];
+    const actualValue = refToValue.get(refKey);
+    if (actualValue) preloadEvent.add(actualValue);
+    else fail("unknown IPC ref in preload on: " + refKey + " in " + f);
+  }
   const reLit = /ipcRenderer\.(invoke|on)\s*\(\s*["'`]([a-z]+:[a-z-]+)["'`]/g;
   while ((m = reLit.exec(raw)) !== null) fail("hardcoded ipcRenderer." + m[1] + " string literal: " + m[2] + " in " + f);
 }
@@ -89,27 +144,6 @@ const missingEventSenders = [...eventChannels].filter(ch => !mainEventSenders.ha
 if (missingEventSenders.length === 0) ok("all " + eventChannels.size + " event channels have main senders");
 else info("Event channels pending main senders (Korak 3): " + missingEventSenders.sort().join(", "));
 
-function parseIpcObject(src) {
-  const m = src.match(/const\s+IPC\s*=\s*\{([\s\S]*?)\}\s*as\s*const\s*;/);
-  if (!m) return null;
-  const body = m[1];
-  const result = new Map();
-  const groupRe = /([a-zA-Z]+)\s*:\s*\{([^}]*)\}/g;
-  let gm;
-  while ((gm = groupRe.exec(body)) !== null) {
-    const group = gm[1];
-    const groupBody = gm[2];
-    const valRe = /([a-zA-Z]+)\s*:\s*"([^"]+)"/g;
-    let vm;
-    if (!result.has(group)) result.set(group, new Map());
-    while ((vm = valRe.exec(groupBody)) !== null) {
-      result.get(group).set(vm[1], vm[2]);
-    }
-  }
-  return result;
-}
-
-const contractsIpc = parseIpcObject(contractsRaw);
 let preloadIpc = null;
 for (const f of preloadFiles) {
   const raw = readText(f);
@@ -117,8 +151,7 @@ for (const f of preloadFiles) {
   if (parsed) { preloadIpc = parsed; break; }
 }
 
-if (!contractsIpc) fail("could not parse contracts IPC object");
-else if (!preloadIpc) fail("could not parse preload local IPC object");
+if (!preloadIpc) fail("could not parse preload local IPC object");
 else {
   let drift = 0;
   for (const [group, methods] of contractsIpc) {
