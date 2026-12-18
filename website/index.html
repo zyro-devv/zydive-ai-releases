@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>zYDive AI &mdash; Desktop AI IDE &amp; Live Studio Workspace</title>
+<meta name="description" content="A unified desktop AI IDE for software engineering, Vision-powered web design, and live game engine workflows across Python, C#, TypeScript, Lua, Unity, FiveM, Roblox Studio, and Blender.">
+<link rel="icon" type="image/png" href="./logo.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="zYDive AI v2.1.0 &bull; Desktop AI IDE &amp; Live Studio Workspace">
+<meta property="og:description" content="Where creators plan, build, and ship software across code, responsive web, and live game engines.">
+<meta property="og:image" content="./og-preview.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#08090A;--card:#0E1014;--hov:#14171D;--w:#F7F8F8;--s:#8A8F98;--ln:rgba(255,255,255,.07);--lt:rgba(255,255,255,.14);--g:#4ADE80;--r:#F87171}
+*{box-sizing:border-box;margin:0}html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--w);font:400 15px/1.6 Inter,system-ui,sans-serif;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+.mono{font-family:'JetBrains Mono',monospace}.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+section{padding:96px 0;position:relative}
+h1,h2{letter-spacing:-.035em;line-height:1.05;font-weight:600}
+h1{font-size:clamp(40px,6.4vw,76px)}h2{font-size:clamp(30px,4vw,48px)}h2 span,.sil{color:var(--s)}
+.sub{color:var(--s);max-width:620px;font-size:17px;margin-top:20px}
+body:before{content:"";position:absolute;inset:0 0 auto;height:900px;pointer-events:none;background:radial-gradient(60% 55% at 50% 0,rgba(255,255,255,.065),transparent 70%),radial-gradient(rgba(255,255,255,.09) 1px,transparent 1px) 0 0/24px 24px;-webkit-mask-image:radial-gradient(70% 70% at 50% 0,#000,transparent);mask-image:radial-gradient(70% 70% at 50% 0,#000,transparent)}
+.pill{display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 20px;border-radius:99px;font-weight:500;font-size:14px;transition:.2s}
+.pw{background:var(--w);color:var(--bg)}.pw:hover{background:#fff;transform:translateY(-1px)}
+.pd{background:var(--card);border:1px solid var(--lt);border-bottom-color:var(--ln)}.pd:hover{background:var(--hov)}
+.box{background:var(--card);border:1px solid var(--ln);border-top-color:var(--lt);border-radius:16px;position:relative;overflow:hidden}
+.sp:before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;background:radial-gradient(420px circle at var(--mouse-x) var(--mouse-y),rgba(255,255,255,.13),transparent 45%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;opacity:0;transition:.3s}
+.sp:hover:before{opacity:1}
+nav{position:sticky;top:0;z-index:50;height:56px;background:rgba(8,9,10,.72);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid var(--ln)}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;height:56px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:600;letter-spacing:-.02em}.brand small{font:400 11px 'JetBrains Mono';color:var(--s);border:1px solid var(--ln);border-radius:6px;padding:1px 6px}
+.lg{width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;border-radius:6px;overflow:hidden;flex:none}
+.lg img{width:24px;height:24px;object-fit:contain;display:none}
+.lg svg{width:24px;height:24px;display:block}
+.links{display:flex;gap:26px;font-size:14px;color:var(--s)}.links a:hover{color:var(--w)}
+.nr{display:flex;align-items:center;gap:18px;font-size:14px;color:var(--s)}.nr a:hover{color:var(--w)}.nr .pill{height:34px;padding:0 16px;color:var(--bg)}
+.hero{padding:88px 0 40px}.cta{display:flex;gap:12px;margin-top:32px;flex-wrap:wrap}
+.stack{margin-top:28px;display:flex;flex-wrap:wrap;gap:8px 20px;color:var(--s);font-size:13px}
+.ide{margin-top:64px;position:relative;perspective:1600px}
+.win{transform:rotateX(4deg);transform-origin:top;box-shadow:0 -1px 0 rgba(255,255,255,.2),0 60px 120px rgba(0,0,0,.8);transition:transform .5s}.ide:hover .win{transform:none}
+.bar{display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid var(--ln);background:#0B0D11;overflow-x:auto}
+.dot{width:11px;height:11px;border-radius:50%;background:#2A2D34}
+.tab{padding:6px 12px;border-radius:8px;font-size:13px;color:var(--s);white-space:nowrap;transition:.2s}.tab:hover{color:var(--w)}.tab.on{background:#1B1F27;color:var(--w)}
+.body{display:grid;grid-template-columns:230px 1fr;min-height:400px}
+.tree{border-right:1px solid var(--ln);padding:16px;font-size:13.5px;color:var(--s)}
+.tree div{padding:5px 8px;border-radius:6px}.tree .a{background:#1B1F27;color:var(--w)}.tree b{font:500 10px 'JetBrains Mono';margin-right:8px;color:#9AA3B2}
+.st{margin-top:20px;font-size:13px;color:var(--g)}
+.code{padding:18px 0 150px;font:400 13.5px/1.9 'JetBrains Mono',monospace;overflow-x:auto}
+.ln{display:flex;white-space:pre;padding:0 18px;animation:in .5s both}.ln i{width:34px;color:#4B5058;font-style:normal;flex:none}
+.ln.add{background:rgba(74,222,128,.1);color:#86EFAC}.ln.del{background:rgba(248,113,113,.1);color:#FCA5A5}
+@keyframes in{from{opacity:0;transform:translateX(-6px)}}
+.comp{position:absolute;right:-12px;bottom:-40px;width:370px;padding:16px;border-radius:16px;background:rgba(18,20,26,.82);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.15);box-shadow:0 32px 80px rgba(0,0,0,.95);transform:translateZ(60px);font-size:13.5px}
+.comp-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;font:500 11.5px 'JetBrains Mono',monospace;color:var(--s)}
+.synth{color:var(--g)}
+.typed{min-height:44px;color:var(--w)}.typed:after{content:"|";animation:bl 1s infinite;color:var(--s)}@keyframes bl{50%{opacity:0}}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}.chip{padding:4px 10px;border-radius:99px;border:1px solid var(--ln);font-size:12px;color:var(--s)}.chip.on{background:var(--w);color:var(--bg);border-color:var(--w)}
+.comp .pill{width:100%;justify-content:center;height:38px}
+.pipe{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:56px;position:relative}
+.pipe svg{position:absolute;left:0;top:44px;width:100%;height:4px;overflow:visible}
+.step{padding:24px;position:relative;z-index:1;padding-top:64px}.num{position:absolute;top:28px;left:24px;width:32px;height:32px;border-radius:50%;background:var(--bg);border:1px solid var(--lt);display:grid;place-items:center;font:500 13px 'JetBrains Mono'}
+.step h3,.bc h3{font-size:18px;letter-spacing:-.02em;font-weight:600}.step p{color:var(--s);font-size:14px;margin-top:6px}
+.bento{display:grid;grid-template-columns:repeat(12,1fr);gap:16px;margin-top:56px}
+.bc{padding:28px;min-height:420px;grid-column:span 6}.bc:nth-child(1),.bc:nth-child(4){grid-column:span 7}.bc:nth-child(2),.bc:nth-child(3){grid-column:span 5}
+.bc:nth-child(2){grid-column:span 5}.bc:nth-child(3){grid-column:span 7}.bc:nth-child(4){grid-column:span 5}.bc:nth-child(1){grid-column:span 7}
+.bc h3 span{color:var(--s)}.bc p{color:var(--s);font-size:14px;margin:6px 0 20px}
+.vis{-webkit-mask-image:linear-gradient(to bottom,#000 68%,transparent 100%);mask-image:linear-gradient(to bottom,#000 68%,transparent 100%)}
+.row{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--ln);border-radius:10px;margin-bottom:8px;font-size:13.5px;cursor:pointer;transition:.2s}
+.row.on,.row:hover{background:var(--hov);border-color:var(--lt)}.row em{margin-left:auto;font:400 11px 'JetBrains Mono';color:var(--s);font-style:normal}
+.meter{width:64px;height:4px;border-radius:4px;background:#1B1F27;overflow:hidden;flex:none}.meter i{display:block;height:100%;background:var(--w)}
+.dc{background:#0A0C0F;border:1px solid var(--ln);border-radius:12px;padding:12px;font:400 12.5px/1.8 'JetBrains Mono';margin-bottom:-24px;position:relative}.dc:nth-child(2){margin-left:28px;box-shadow:0 20px 40px rgba(0,0,0,.6)}
+.ok{display:inline-block;color:var(--g);font:500 12px Inter;border:1px solid rgba(74,222,128,.3);background:rgba(74,222,128,.08);border-radius:99px;padding:2px 10px;margin:34px 8px 0 0}
+.rb{font:500 12px Inter;border:1px solid var(--lt);border-radius:99px;padding:2px 12px}
+.sw{display:flex;gap:6px;margin-bottom:12px}.sw button{padding:4px 12px;border-radius:8px;font-size:12.5px;color:var(--s);border:1px solid var(--ln)}.sw .on{background:#1B1F27;color:var(--w)}
+.prev{margin:0 auto;max-width:100%;width:100%;border:1px solid var(--ln);border-radius:12px;background:#0A0C0F;padding:24px;transition:width .35s;position:relative}
+.prev h4{font-size:20px;letter-spacing:-.03em}.prev .hc{position:relative;display:inline-block;margin-top:14px;padding:8px 16px;border-radius:99px;background:var(--w);color:var(--bg);font-size:13px;outline:1.5px dashed var(--g);outline-offset:4px}
+.prev .hc:after{content:attr(data-d);position:absolute;top:-30px;left:-4px;background:var(--g);color:#052e16;font:500 10.5px 'JetBrains Mono';padding:2px 6px;border-radius:4px;white-space:nowrap}
+.proof{display:grid;grid-template-columns:1fr 1fr;gap:16px}.pc{border-radius:20px;padding:48px;min-height:340px;color:var(--bg);display:flex;align-items:flex-end;font-size:clamp(22px,2.4vw,30px);line-height:1.25;letter-spacing:-.03em;font-weight:500}
+.pricing{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:56px}
+.pr{padding:32px;display:flex;flex-direction:column}.pr.hi{border-top:1px solid rgba(255,255,255,.4);background:#11141A}
+.pr h3{font-size:16px;display:flex;align-items:center;gap:10px}.tag{font:500 10.5px 'JetBrains Mono';padding:3px 8px;border-radius:99px;background:var(--w);color:var(--bg)}.tag.l{background:#D4FF33}
+.price{font-size:44px;letter-spacing:-.04em;font-weight:600;margin:14px 0 20px}.price small{font-size:14px;color:var(--s);letter-spacing:0;font-weight:400}
+.pr ul{list-style:none;padding:0;flex:1;margin-bottom:24px}.pr li{padding:6px 0;color:#C5C8CE;font-size:14px;display:flex;gap:10px}.pr li:before{content:"\2713";color:var(--g)}
+.pr .pill{justify-content:center;width:100%}
+.guide{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:72px}.guide .box{padding:24px}.guide b{font:500 12px 'JetBrains Mono';color:var(--s)}.guide p{margin-top:8px}
+.faq{max-width:780px;margin-top:72px}details{border-bottom:1px solid var(--ln);padding:18px 0}summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;font-weight:500;font-size:16px}
+summary::-webkit-details-marker{display:none}summary:after{content:"+";color:var(--s);transition:.25s}details[open] summary:after{transform:rotate(45deg)}details p{color:var(--s);margin-top:10px;animation:in .3s}
+.close{text-align:center;padding:120px 0}.close .cta{justify-content:center}
+footer{border-top:1px solid var(--ln);padding:64px 0 40px;font-size:14px}.fg{display:grid;grid-template-columns:1.4fr repeat(4,1fr);gap:32px}
+footer h5{font-size:13px;margin-bottom:12px;font-weight:500}footer a{display:block;color:var(--s);padding:3px 0}footer a:hover{color:var(--w)}.cp{margin-top:48px;color:#5F646C;font-size:13px}
+.modal{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.7);backdrop-filter:blur(6px);display:none;place-items:center;padding:20px}.modal.on{display:grid}
+.mb{width:100%;max-width:440px;padding:32px;background:#0E1014;animation:in .25s}.mb .pill{width:100%;justify-content:center;margin-top:20px}.mb .x{position:absolute;right:16px;top:12px;font-size:22px;color:var(--s)}
+.mr{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--ln);font-size:14px}.mr span:first-child{color:var(--s)}
+:focus-visible{outline:2px solid #fff;outline-offset:3px}
+@media(max-width:960px){.links{display:none}.body{grid-template-columns:1fr}.tree{display:none}.comp{position:relative;right:0;bottom:0;width:auto;margin:-60px 12px 0}.pipe{grid-template-columns:1fr 1fr}.pipe svg{display:none}.bento .bc,.bc:nth-child(n){grid-column:span 12}.proof,.pricing,.guide{grid-template-columns:1fr}.fg{grid-template-columns:1fr 1fr}.win{transform:none}.pc{padding:32px;min-height:260px}}
+@media(max-width:560px){.pipe{grid-template-columns:1fr}.nr a:first-child{display:none}section{padding:64px 0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<nav><div class="wrap">
+<a class="brand" href="#top"><span class="lg"><img src="./logo.png" alt="zYDive AI" onload="this.style.display='block';this.nextElementSibling.style.display='none'" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><svg viewBox="0 0 24 24" fill="none"><rect width="24" height="24" rx="6" fill="#F7F8F8"/><path d="M6 8h12L6 16h12" stroke="#08090A" stroke-width="2.2" stroke-linejoin="round"/></svg></span>zYDive AI <small>v2.1.0</small></a>
+<div class="links"><a href="#workflow">Workflow</a><a href="#capabilities">Capabilities</a><a href="#engines">Engine Profiles</a><a href="#pricing">Pricing</a><a href="#install">Install</a><a href="#faq">FAQ</a></div>
+<div class="nr"><a data-link="discord" href="#">Discord</a><a data-link="store" href="#">Store</a><a class="pill pw" href="#pricing">Get License</a></div>
+</div></nav>
+
+<header class="hero" id="top"><div class="wrap">
+<h1>Where creators plan, build,<br>and ship software.</h1>
+<p class="sub">A unified desktop AI IDE for software engineering, Vision-powered web design, and live game engine workflows across Python, C#, TypeScript, Lua, Unity, FiveM, Roblox Studio, and Blender.</p>
+<div class="cta"><a class="pill pw" data-link="download" href="#">Download for Windows v2.1.0</a><a class="pill pd" href="#pricing">View Pricing</a></div>
+<div class="stack mono">Python &bull; C# &bull; TypeScript &bull; Lua &bull; Web &bull; Unity &bull; FiveM &bull; Roblox &bull; Blender</div>
+
+<div class="ide"><div class="box win">
+<div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span style="width:12px"></span><div id="tabs" style="display:flex;gap:4px"></div></div>
+<div class="body"><div class="tree" id="tree"></div><div class="code" id="code"></div></div>
+</div>
+<div class="comp"><div class="comp-top"><span>Composer</span><span class="synth" id="synth">Engine v1 &bull; Synthesizing...</span></div><div class="typed" id="typed"></div><div class="chips" id="chips"></div><button class="pill pw" id="apply">Apply &amp; Sync</button></div></div>
+</div></header>
+
+<section id="workflow"><div class="wrap">
+<h2>Deterministic execution workflow.<br><span>Structured steps from input to verified sync.</span></h2>
+<div class="pipe">
+<svg viewBox="0 0 1000 4" preserveAspectRatio="none"><line x1="40" y1="2" x2="960" y2="2" stroke="rgba(255,255,255,.14)" stroke-width="1"/><circle r="5" fill="#fff" style="filter:drop-shadow(0 0 8px #fff)"><animateMotion dur="5s" repeatCount="indefinite" path="M40,2 L960,2"/></circle></svg>
+<div class="box step"><span class="num">1</span><h3>Prompt or Screenshot</h3><p>Describe the change or drop in a design. Intake starts instantly.</p></div>
+<div class="box step"><span class="num">2</span><h3>Workspace Indexing</h3><p>Files, symbols, and project structure are mapped for context.</p></div>
+<div class="box step"><span class="num">3</span><h3>Multi-File Execution</h3><p>Edits are planned and written across your project in one pass.</p></div>
+<div class="box step"><span class="num">4</span><h3>Verified Diff &amp; Sync</h3><p>Review each diff, verify syntax, then sync to your studio.</p></div>
+</div></div></section>
+
+<section id="capabilities"><div class="wrap">
+<h2>Built on a shared foundation.<br><span>Structured context for everything you create.</span></h2>
+<div class="bento">
+<div class="box bc sp" id="engines"><h3>Multi-Profile AI Engine Routing. <span>Pick speed or depth.</span></h3><p>Four proprietary profiles, one workspace.</p><div class="vis" id="eng"></div></div>
+<div class="box bc sp"><h3>Review Agent &amp; Guided Diffs. <span>Nothing lands unseen.</span></h3><p>Inspect every line before it is written.</p><div class="vis">
+<div class="dc"><span style="color:var(--r)">- const t = load(cfg)</span><br><span style="color:var(--g)">+ const t = await load(cfg, { retry: 3 })</span></div>
+<div class="dc"><span style="color:var(--r)">- player.hp = 100</span><br><span style="color:var(--g)">+ player.hp = clamp(hp, 0, 100)</span></div>
+<span class="ok">&check; AST &amp; Syntax Verified</span><span class="rb">1-Click Rollback</span></div></div>
+<div class="box bc sp"><h3>Screenshot-to-Code &amp; Click-to-Edit. <span>Live preview.</span></h3><p>Turn a screenshot into code, then click any element to change it.</p><div class="vis">
+<div class="sw" id="sw"><button class="on" data-w="100%">Desktop</button><button data-w="68%">Tablet</button><button data-w="38%">Mobile</button></div>
+<div class="prev" id="prev"><h4>Ship faster.</h4><p style="font-size:13px;color:var(--s)">Landing page generated from screenshot.</p><span class="hc" data-d="button.hero-cta &middot; 168 &times; 40">Get started</span></div></div></div>
+<div class="box bc sp"><h3>MCP &amp; Local Studio Bridge. <span>Live engines.</span></h3><p>Connect your IDE to the tools you build in.</p><div class="vis">
+<svg viewBox="0 0 400 260" width="100%" fill="none" stroke="rgba(255,255,255,.25)">
+<path id="p1" d="M200 130L70 40"/><path id="p2" d="M200 130L330 40"/><path id="p3" d="M200 130L70 220"/><path id="p4" d="M200 130L330 220"/>
+<g fill="#fff" stroke="none"><circle r="3"><animateMotion dur="2.4s" repeatCount="indefinite"><mpath href="#p1"/></animateMotion></circle><circle r="3"><animateMotion dur="2.8s" repeatCount="indefinite"><mpath href="#p2"/></animateMotion></circle><circle r="3"><animateMotion dur="3.2s" repeatCount="indefinite"><mpath href="#p3"/></animateMotion></circle><circle r="3"><animateMotion dur="2.6s" repeatCount="indefinite"><mpath href="#p4"/></animateMotion></circle></g>
+<g fill="#0E1014" stroke="rgba(255,255,255,.2)"><rect x="130" y="108" width="140" height="44" rx="10"/><rect x="20" y="22" width="100" height="36" rx="8"/><rect x="280" y="22" width="100" height="36" rx="8"/><rect x="20" y="202" width="100" height="36" rx="8"/><rect x="280" y="202" width="100" height="36" rx="8"/></g>
+<g fill="#F7F8F8" stroke="none" font-size="12" text-anchor="middle" font-family="Inter"><text x="200" y="128">zYDive IDE</text><text x="70" y="45">Unity</text><text x="330" y="45">FiveM</text><text x="70" y="225">Roblox Studio</text><text x="330" y="225">Blender</text></g>
+<text x="200" y="143" fill="#8A8F98" stroke="none" font-size="10" text-anchor="middle" font-family="JetBrains Mono">127.0.0.1</text></svg></div></div>
+</div></div></section>
+
+<section style="padding-top:0"><div class="wrap proof">
+<div class="pc" style="background:#fff">&bdquo;Full control over every file with zero wasted cycles. Inspect diffs before writing, test viewports live, and roll back any change in a single click.&ldquo;</div>
+<div class="pc" style="background:#D4FF33">&bdquo;One consistent environment across code, web, and game engines. Built for Python, C#, TypeScript, and Lua builders shipping real products on Windows.&ldquo;</div>
+</div></section>
+
+<section id="pricing"><div class="wrap">
+<h2>Simple, transparent plans.<br><span>Automated license keys delivered right after checkout.</span></h2>
+<div class="pricing">
+<div class="box pr sp"><h3>Basic</h3><div class="price">&euro;9 <small>/ month</small></div><ul><li>Multi-file AI agent</li><li>Workspace indexing</li><li>Auto-checkpoints &amp; 1-Click Rollback</li><li>Live Web Preview</li><li>Integrated Terminal</li><li>100 daily requests</li></ul><button class="pill pd" data-plan="basic">Buy License</button></div>
+<div class="box pr hi sp"><h3>Pro Studio <span class="tag">MOST POPULAR</span></h3><div class="price">&euro;15 <small>/ month</small></div><ul><li>Everything in Basic</li><li>MCP &amp; Live Studio Bridge (Unity, FiveM, Roblox, Blender)</li><li>Auto-Catch Console Errors</li><li>Screenshot-to-Code Vision</li><li>Click-to-Edit Live Preview</li><li>250 daily requests</li></ul><button class="pill pw" data-plan="pro">Buy License</button></div>
+<div class="box pr sp"><h3>Lifetime <span class="tag l">LIMITED TO 30 LICENSES</span></h3><div class="price">&euro;35 <small>one-time</small></div><ul><li>Permanent access to all Pro Studio capabilities &amp; future updates</li><li>250 daily requests</li><li>Priority Discord role</li></ul><button class="pill pd" data-plan="lifetime">Buy License</button></div>
+</div>
+<div class="guide" id="install">
+<div class="box"><b>Step 1</b><p>Run <span class="mono">zYDive-AI-Setup.exe</span></p></div>
+<div class="box"><b>Step 2</b><p>Click &quot;More info&quot; &rarr; &quot;Run anyway&quot; in Windows SmartScreen</p></div>
+<div class="box"><b>Step 3</b><p>Paste your License Key &amp; Activate</p></div></div>
+<div class="faq" id="faq"><h2 style="font-size:32px;margin-bottom:24px">Questions, answered.</h2>
+<details><summary>When do I get my license key?</summary><p>Instantly. Keys are delivered automatically right after checkout on screen and via email.</p></details>
+<details><summary>Can I switch to a new PC?</summary><p>Yes. Contact support on Discord with your license key for an HWID reset and your key is released for the new machine.</p></details>
+<details><summary>Which languages and engines are supported?</summary><p>Python, C#, TypeScript, Lua, and web stacks, plus Unity, FiveM, Roblox Studio, and Blender through the Studio Bridge.</p></details>
+<details><summary>How do updates work?</summary><p>zYDive AI updates automatically via the built-in desktop updater and GitHub Releases (<span class="mono">zYDive-AI-Setup.exe</span>).</p></details></div>
+</div></section>
+
+<section class="close"><div class="wrap"><h2 style="font-size:clamp(36px,5.5vw,68px)">Built for the future.<br><span>Available today.</span></h2>
+<div class="cta"><a class="pill pw" data-link="download" href="#">Download v2.1.0</a><a class="pill pd" href="#pricing">Get License</a></div></div></section>
+
+<footer><div class="wrap"><div class="fg">
+<div><a class="brand" href="#top" style="display:flex"><span class="lg"><img src="./logo.png" alt="zYDive AI" onload="this.style.display='block';this.nextElementSibling.style.display='none'" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><svg viewBox="0 0 24 24" fill="none"><rect width="24" height="24" rx="6" fill="#F7F8F8"/><path d="M6 8h12L6 16h12" stroke="#08090A" stroke-width="2.2" stroke-linejoin="round"/></svg></span>zYDive AI</a><p style="color:var(--s);margin-top:12px;max-width:240px">The desktop AI IDE for creators and developers.</p></div>
+<div><h5>Product</h5><a href="#workflow">Workflow</a><a href="#pricing">Pricing</a><a data-link="download" href="#">Download</a></div>
+<div><h5>Capabilities</h5><a href="#capabilities">Guided Diffs</a><a href="#capabilities">Click-to-Edit</a><a href="#capabilities">Studio Bridge</a></div>
+<div><h5>Engine Profiles</h5><a href="#engines">Core Auto</a><a href="#engines">Engine v1</a><a href="#engines">Apex R1</a><a href="#engines">Pulse</a></div>
+<div><h5>Community</h5><a data-link="discord" href="#">Discord</a><a data-link="store" href="#">Store</a><a data-link="portal" href="#">Customer Portal</a><a href="#faq">FAQ</a></div>
+</div><p class="cp">&copy; 2026 zYDive AI. All rights reserved. v2.1.0</p></div></footer>
+
+<div class="modal" id="modal"><div class="box mb"><button class="x" id="mx" aria-label="Close">&times;</button>
+<h3 style="font-size:20px;letter-spacing:-.02em;margin-bottom:12px">Confirm your plan</h3>
+<div class="mr"><span>Plan</span><span id="mp"></span></div><div class="mr"><span>Price</span><span id="mpr"></span></div><div class="mr"><span>Payment</span><span>Crypto LTC / BTC</span></div><div class="mr"><span>Delivery</span><span>Instant Automated Key</span></div>
+<a class="pill pw" id="mc" href="#" target="_blank" rel="noopener noreferrer">Continue to Secure Checkout &rarr;</a></div></div>
+
+<script>
+const SITE_CONFIG = {
+  version: "2.1.0",
+  downloadUrl: "https://github.com/zyro-devv/zydive-ai-releases/releases/latest/download/zYDive-AI-Setup.exe",
+  sellauthStoreUrl: "https://zydive-ai.mysellauth.com",
+  portalUrl: "https://zydive-ai.mysellauth.com",
+  discordUrl: "https://discord.com/invite/EDw29bfazJ",
+  checkoutUrls: {
+    basic: "https://zydive-ai.mysellauth.com/product/zydive-ai-basic-30-days",
+    pro: "https://zydive-ai.mysellauth.com/product/zydive-ai-pro-studio-30-days",
+    lifetime: "https://zydive-ai.mysellauth.com/product/zydive-ai-lifetime"
+  }
+};
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const L={download:SITE_CONFIG.downloadUrl,discord:SITE_CONFIG.discordUrl,store:SITE_CONFIG.sellauthStoreUrl,portal:SITE_CONFIG.portalUrl};
+$$('[data-link]').forEach(a=>{a.href=L[a.dataset.link];if(a.dataset.link!=='download')a.target='_blank';a.rel='noopener noreferrer'});
+const ENG=[["zYDive Core Auto","Intelligent Multi-Step Routing",70,60],["zYDive Engine v1","Full Code & Multi-File Synthesis",55,85],["zYDive Apex R1","Deep Reasoning & Architecture",30,100],["zYDive Pulse","Ultra-Low Latency / Fast Mode",100,35]];
+const TABS=[
+{n:"Full-Stack & Systems",e:1,f:[["PY","main.py"],["TS","api.ts"],["C#","Engine.cs"],["LU","hud.lua"]],a:1,p:"Refactor sync() across 6 files and add tests",c:[[" ","export async function sync(ws: Workspace) {"],["-","  return fetch(url).then(r => r.json())"],["+","  const r = await fetch(url, { signal })"],["+","  return verify(await r.json())"],[" ","}"]]},
+{n:"Web & Vision Builder",e:1,f:[["HT","index.html"],["CS","hero.css"],["TS","app.ts"],["PN","mock.png"]],a:0,p:"Build this screenshot as a responsive page",c:[[" ","<section class=\"hero\">"],["-","  <button>Start</button>"],["+","  <button class=\"hero-cta\">Get started</button>"],["+","  <img src=\"mock.png\" alt=\"Preview\">"],[" ","</section>"]]},
+{n:"Game Engines & MCP",e:0,f:[["C#","Player.cs"],["LU","server.lua"],["LU","Roblox.lua"],["PY","blender.py"]],a:0,p:"Add a stamina system and sync it to Unity",c:[[" ","public class Player : MonoBehaviour {"],["+","  [SerializeField] float stamina = 100f;"],["+","  void Sprint() { stamina -= 12f * dt; }"],["-","  void Sprint() { }"],[" ","}"]]},
+{n:"Diffs & Auto-Rollback",e:3,f:[["TS","store.ts"],["PY","tasks.py"],["C#","Save.cs"],["LU","utils.lua"]],a:0,p:"Fix the null error in store.ts, verify, and checkpoint",c:[[" ","const user = state.user"],["-","return user.name.trim()"],["+","return user?.name?.trim() ?? 'Guest'"],[" ","// \u2713 Verified \u2022 Checkpoint #14 saved"]]}];
+let ti=0,ei=1,tm,stTm;
+function setSynth(state){
+  const el=$('#synth');
+  if(!el)return;
+  const engName=ENG[ei][0].replace(/^zYDive\s+/,'');
+  el.textContent=state==='done'?'\u2713 Verified & Synced':engName+' \u2022 Synthesizing...';
+}
+function render(){
+ clearTimeout(stTm);
+ $('#tabs').innerHTML=TABS.map((t,i)=>`<button class="tab ${i==ti?'on':''}" data-i="${i}">${t.n}</button>`).join('');
+ const t=TABS[ti];
+ $('#tree').innerHTML=t.f.map((f,i)=>`<div class="${i==t.a?'a':''}"><b>${f[0]}</b>${f[1]}</div>`).join('')+'<div class="st">&#9679; Studio Connected</div>';
+ $('#code').innerHTML=t.c.map((l,i)=>`<div class="ln ${l[0]=='+'?'add':l[0]=='-'?'del':''}" style="animation-delay:${i*.18}s"><i>${i+12}</i>${l[0]==' '?'  ':l[0]+' '}${l[1].replace(/&/g,'&amp;').replace(/</g,'&lt;')}</div>`).join('');
+ ei=t.e;chips();setSynth('work');type(t.p);
+}
+function chips(){$('#chips').innerHTML=ENG.map((e,i)=>`<button class="chip ${i==ei?'on':''}" data-e="${i}">${e[0]}</button>`).join('')}
+function type(s){clearInterval(tm);let i=0;const el=$('#typed');el.textContent='';tm=setInterval(()=>{el.textContent=s.slice(0,++i);if(i>=s.length){clearInterval(tm);stTm=setTimeout(()=>setSynth('done'),450)}},28)}
+$('#tabs').onclick=e=>{const b=e.target.closest('.tab');if(b){ti=+b.dataset.i;render()}};
+$('#chips').onclick=e=>{const b=e.target.closest('.chip');if(b){ei=+b.dataset.e;chips();setSynth('done')}};
+$('#apply').onclick=function(){clearTimeout(stTm);setSynth('done');this.innerHTML='&check; Synced';setTimeout(()=>this.innerHTML='Apply &amp; Sync',1600)};
+render();
+function eng(){$('#eng').innerHTML=ENG.map((e,i)=>`<div class="row ${i==1?'on':''}"><div><div>${e[0]}</div><div style="font-size:12px;color:var(--s)">${e[1]}</div></div><em>Speed<div class="meter"><i style="width:${e[2]}%"></i></div></em><em style="margin-left:0">Reasoning<div class="meter"><i style="width:${e[3]}%"></i></div></em></div>`).join('')}
+eng();$('#eng').onclick=e=>{const r=e.target.closest('.row');if(r){$$('#eng .row').forEach(x=>x.classList.remove('on'));r.classList.add('on')}};
+$('#sw').onclick=e=>{const b=e.target.closest('button');if(!b)return;$$('#sw button').forEach(x=>x.classList.remove('on'));b.classList.add('on');$('#prev').style.width=b.dataset.w};
+$$('.sp').forEach(c=>c.addEventListener('mousemove',e=>{const r=c.getBoundingClientRect();c.style.setProperty('--mouse-x',e.clientX-r.left+'px');c.style.setProperty('--mouse-y',e.clientY-r.top+'px')}));
+const P={basic:["Basic","\u20AC9 / month"],pro:["Pro Studio","\u20AC15 / month"],lifetime:["Lifetime","\u20AC35 one-time"]};
+$$('[data-plan]').forEach(b=>b.onclick=()=>{const k=b.dataset.plan;$('#mp').textContent=P[k][0];$('#mpr').textContent=P[k][1];$('#mc').href=SITE_CONFIG.checkoutUrls[k];$('#modal').classList.add('on')});
+$('#mx').onclick=()=>$('#modal').classList.remove('on');
+$('#modal').onclick=e=>{if(e.target.id=='modal')e.target.classList.remove('on')};
+addEventListener('keydown',e=>{if(e.key=='Escape')$('#modal').classList.remove('on')});
+</script>
+</body>
+</html>

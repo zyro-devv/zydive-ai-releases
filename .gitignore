@@ -1,0 +1,15 @@
+
+# zYDive - audit additions (2026-12-18)
+node_modules/
+dist/
+dist-electron/
+release/
+*.tmp.*
+*.bak
+*.bak.*
+electron-debug.log
+_archive_backups/
+_backup_v2_*/
+.zydive/checkpoints/
+zYDive-Project/
+.tmp.*

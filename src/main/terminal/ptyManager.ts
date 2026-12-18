@@ -1,0 +1,84 @@
+import { spawn, ChildProcessWithoutNullStreams } from "child_process";
+
+export class TerminalManager {
+  private proc: ChildProcessWithoutNullStreams | null = null;
+  private recentOutput = "";
+  private onDataCallback?: (chunk: string) => void;
+  private onExitCallback?: (code: number | null) => void;
+
+  public start(
+    cwd: string,
+    onData: (chunk: string) => void,
+    onExit?: (code: number | null) => void
+  ): void {
+    this.stop();
+    this.onDataCallback = onData;
+    this.onExitCallback = onExit;
+    this.recentOutput = "";
+
+    const shell = process.platform === "win32" ? "powershell.exe" : "bash";
+    const args =
+      process.platform === "win32"
+        ? ["-NoLogo", "-NoExit", "-ExecutionPolicy", "Bypass"]
+        : [];
+
+    this.proc = spawn(shell, args, {
+      cwd: cwd || process.cwd(),
+      env: { ...process.env, TERM: "xterm-256color" },
+      stdio: "pipe",
+    });
+
+    this.proc.stdout.on("data", (buf: Buffer) => {
+      const text = buf.toString("utf8");
+      this.appendOutput(text);
+      this.onDataCallback?.(text);
+    });
+
+    this.proc.stderr.on("data", (buf: Buffer) => {
+      const text = buf.toString("utf8");
+      this.appendOutput(text);
+      this.onDataCallback?.(text);
+    });
+
+    this.proc.on("exit", (code) => {
+      this.onExitCallback?.(code);
+      this.proc = null;
+    });
+  }
+
+  private appendOutput(chunk: string): void {
+    this.recentOutput = (this.recentOutput + chunk).slice(-16000);
+  }
+
+  public write(input: string): void {
+    if (!this.proc || this.proc.killed) return;
+    this.proc.stdin.write(input);
+  }
+
+  public runCommand(command: string): void {
+    if (!this.proc || this.proc.killed) return;
+    const clean = command.trim();
+    if (!clean) return;
+    this.proc.stdin.write(`${clean}\r\n`);
+  }
+
+  public interrupt(): void {
+    if (!this.proc || this.proc.killed) return;
+    this.proc.stdin.write("\x03");
+  }
+
+  public getRecentOutput(): string {
+    return this.recentOutput;
+  }
+
+  public stop(): void {
+    if (this.proc && !this.proc.killed) {
+      try {
+        this.proc.kill();
+      } catch {
+        // Ignore if already closed
+      }
+    }
+    this.proc = null;
+  }
+}
