@@ -1,4 +1,24 @@
-import { IPC } from "../shared/contracts/ipcChannels";
+// Inline copy of Phase 1 IPC channels so preload stays self-contained in Electron sandbox mode.
+const IPC = {
+  studio: {
+    getInit: "studio:get-init",
+    saveStore: "studio:save-store",
+    windowAction: "studio:window-action",
+    openExternal: "studio:open-external",
+    reportIssue: "studio:report-issue",
+  },
+  license: {
+    verify: "license:verify",
+    order: "license:order",
+    health: "license:health",
+  },
+  bridge: {
+    status: "bridge:status",
+    enqueue: "bridge:enqueue",
+    results: "bridge:results",
+    clearResults: "bridge:clear-results",
+  },
+} as const;
 import { contextBridge, ipcRenderer } from "electron";
 
 export interface FileNode {
