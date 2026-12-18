@@ -138,11 +138,13 @@ const StudioShell: React.FC = () => {
       void window.zydive
         .getInit()
         .then((init) => {
-          if (init) {
-            setInitData(init);
-            if (!init.store?.lastWorkspace) {
+          if (init && init.ok) {
+            setInitData(init.data);
+            if (!init.data.store?.lastWorkspace) {
               setShowOnboarding(false);
             }
+          } else if (init && !init.ok) {
+            console.error('[getInit] failed:', init.error);
           }
         })
         .catch(() => {});

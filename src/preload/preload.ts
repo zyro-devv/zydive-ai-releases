@@ -1,3 +1,4 @@
+import { IPC } from "../shared/contracts/ipcChannels";
 import { contextBridge, ipcRenderer } from "electron";
 
 export interface FileNode {
@@ -32,27 +33,27 @@ export interface AgentImageAttachment {
 }
 
 contextBridge.exposeInMainWorld("zydive", {
-  getInit: () => ipcRenderer.invoke("studio:get-init"),
-  saveStore: (patch: Record<string, unknown>) => ipcRenderer.invoke("studio:save-store", patch),
-  windowAction: (action: "min" | "max" | "close") => ipcRenderer.invoke("studio:window-action", action),
-  openExternal: (url: string) => ipcRenderer.invoke("studio:open-external", url),
+  getInit: () => ipcRenderer.invoke(IPC.studio.getInit),
+  saveStore: (patch: Record<string, unknown>) => ipcRenderer.invoke(IPC.studio.saveStore, patch),
+  windowAction: (action: "min" | "max" | "close") => ipcRenderer.invoke(IPC.studio.windowAction, action),
+  openExternal: (url: string) => ipcRenderer.invoke(IPC.studio.openExternal, url),
 
-  verifyLicense: (key: string) => ipcRenderer.invoke("license:verify", key),
+  verifyLicense: (key: string) => ipcRenderer.invoke(IPC.license.verify, key),
   submitOrder: (payload: {
     name: string;
     contact: string;
     plan: string;
     method: string;
     lang: string;
-  }) => ipcRenderer.invoke("license:order", payload),
+  }) => ipcRenderer.invoke(IPC.license.order, payload),
   submitIssueReport: (payload: {
     title: string;
     description: string;
     hwid?: string;
     version?: string;
     workspace?: string;
-  }) => ipcRenderer.invoke("studio:report-issue", payload),
-  checkHealth: () => ipcRenderer.invoke("license:health"),
+  }) => ipcRenderer.invoke(IPC.studio.reportIssue, payload),
+  checkHealth: () => ipcRenderer.invoke(IPC.license.health),
   checkUpdate: () => ipcRenderer.invoke("updater:check"),
 
   selectFolder: () => ipcRenderer.invoke("workspace:select-folder"),
@@ -113,14 +114,14 @@ contextBridge.exposeInMainWorld("zydive", {
   },
 
   bridge: {
-    status: () => ipcRenderer.invoke("bridge:status"),
+    status: () => ipcRenderer.invoke(IPC.bridge.status),
     enqueue: (params: {
       target?: "roblox" | "unity" | "fivem";
       action: string;
       payload?: Record<string, unknown>;
-    }) => ipcRenderer.invoke("bridge:enqueue", params),
-    results: () => ipcRenderer.invoke("bridge:results"),
-    clearResults: () => ipcRenderer.invoke("bridge:clear-results"),
+    }) => ipcRenderer.invoke(IPC.bridge.enqueue, params),
+    results: () => ipcRenderer.invoke(IPC.bridge.results),
+    clearResults: () => ipcRenderer.invoke(IPC.bridge.clearResults),
   },
   onUpdateAvailable: (cb: (info: { version: string; url: string }) => void) => {
     const listener = (_e: unknown, info: { version: string; url: string }) => cb(info);

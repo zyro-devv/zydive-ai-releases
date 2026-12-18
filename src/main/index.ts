@@ -1,10 +1,8 @@
 import { app, BrowserWindow, ipcMain, shell, dialog } from "electron";
-import { getMachineHwid } from "./license/hwid";
-import { registerBridgeIpc } from "./bridge/bridgeIpc";
 import path from "path";
 import fs from "fs";
 import { trayController } from "./tray";
-import { verifyLicenseKey, submitLicenseOrder } from "./license/authService";
+import { registerAllIpc } from "./ipc/registerAll";
 
 const isDev = !app.isPackaged;
 const URL_RE = /^https?:\/\//i;
@@ -58,40 +56,7 @@ function createWindow(): void {
 }
 
 function registerIpc(): void {
-  ipcMain.handle("zydive:openExternal", async (_e, url: string) => {
-    if (typeof url !== "string") return { ok: false, error: "Invalid URL" };
-    if (!URL_RE.test(url)) return { ok: false, error: "Only http(s) URLs allowed" };
-    await shell.openExternal(url);
-    return { ok: true };
-  });
-
-  ipcMain.handle("zydive:verifyLicense", async (_e, key: string) => {
-    try {
-      return await verifyLicenseKey(key);
-    } catch (err) {
-      return { ok: false, error: (err as Error).message || "Verification failed" };
-    }
-  });
-
-  ipcMain.handle("zydive:submitOrder", async (_e, payload: Record<string, unknown>) => {
-    try {
-      return await submitLicenseOrder(payload as never);
-    } catch (err) {
-      return { ok: false, error: (err as Error).message || "Order failed" };
-    }
-  });
-
-  ipcMain.handle("zydive:getAppVersion", () => app.getVersion());
-  registerBridgeIpc();
-  ipcMain.handle("studio:get-init", () => {
-    try {
-      const hwid = getMachineHwid();
-      const version = app.getVersion();
-      return { hwid, version, store: {} as Record<string, unknown> };
-    } catch (err) {
-      return { hwid: "", version: app.getVersion(), store: {} as Record<string, unknown>, error: err instanceof Error ? err.message : String(err) };
-    }
-  });
+  registerAllIpc();
 }
 
 app.whenReady().then(() => {

@@ -1,3 +1,4 @@
+import { IPC } from "../../shared/contracts/ipcChannels";
 import { ipcMain } from "electron";
 import { studioBridge } from "./studioBridge";
 import type { BridgeError, BridgeResponse } from "../../shared/bridgeProtocol";
@@ -20,7 +21,7 @@ function fail(requestId: string, rootCause: string, recovery: string, message: s
 }
 
 export function registerBridgeIpc(): void {
-  ipcMain.handle("bridge:status", () => {
+  ipcMain.handle(IPC.bridge.status, () => {
     const requestId = newRequestId();
     try {
       const st = studioBridge.getStatus();
@@ -41,7 +42,7 @@ export function registerBridgeIpc(): void {
     }
   });
 
-  ipcMain.handle("bridge:enqueue", (_e, params: { target?: "roblox" | "unity" | "fivem"; action: string; payload?: Record<string, unknown> }) => {
+  ipcMain.handle(IPC.bridge.enqueue, (_e, params: { target?: "roblox" | "unity" | "fivem"; action: string; payload?: Record<string, unknown> }) => {
     const requestId = newRequestId();
     try {
       const target = (params && params.target) || "roblox";
@@ -62,7 +63,7 @@ export function registerBridgeIpc(): void {
     }
   });
 
-  ipcMain.handle("bridge:results", () => {
+  ipcMain.handle(IPC.bridge.results, () => {
     const requestId = newRequestId();
     try {
       const results = studioBridge.getResults();
@@ -77,7 +78,7 @@ export function registerBridgeIpc(): void {
     }
   });
 
-  ipcMain.handle("bridge:clear-results", () => {
+  ipcMain.handle(IPC.bridge.clearResults, () => {
     const requestId = newRequestId();
     try {
       studioBridge.clearResults();
