@@ -1,13 +1,3 @@
-/**
- * zYDive AI - IPC channel contract.
- * SINGLE SOURCE OF TRUTH for all IPC channel names.
- * Imported by main (ipcMain.handle), preload (ipcRenderer.invoke/on), renderer (via window.zydive).
- *
- * Rules:
- *  - Never write a channel string literal outside this file.
- *  - invoke channels: ipcMain.handle + ipcRenderer.invoke.
- *  - event channels: webContents.send + ipcRenderer.on (Phase 1 has none).
- */
 export const IPC = {
   studio: {
     getInit: "studio:get-init",
@@ -27,6 +17,42 @@ export const IPC = {
     results: "bridge:results",
     clearResults: "bridge:clear-results",
   },
+  workspace: {
+    selectFolder: "workspace:select-folder",
+    createFolder: "workspace:create-folder",
+    openExplorer: "workspace:open-explorer",
+    exportZip: "workspace:export-zip",
+    initRules: "workspace:init-rules",
+    scan: "workspace:scan",
+    readFile: "workspace:read-file",
+    applyChanges: "workspace:apply-changes",
+    deleteFile: "workspace:delete-file",
+  },
+  checkpoints: {
+    list: "checkpoints:list",
+    restore: "checkpoints:restore",
+  },
+  agent: {
+    run: "agent:run",
+    cancel: "agent:cancel",
+    step: "agent:step",
+    chunk: "agent:chunk",
+  },
+  terminal: {
+    start: "terminal:start",
+    write: "terminal:write",
+    run: "terminal:run",
+    getOutput: "terminal:get-output",
+    data: "terminal:data",
+  },
+  clipboard: {
+    read: "clipboard:read",
+    write: "clipboard:write",
+  },
+  updater: {
+    check: "updater:check",
+    available: "update:available",
+  },
 } as const;
 
 export type IpcInvokeChannel =
@@ -41,7 +67,32 @@ export type IpcInvokeChannel =
   | typeof IPC.bridge.status
   | typeof IPC.bridge.enqueue
   | typeof IPC.bridge.results
-  | typeof IPC.bridge.clearResults;
+  | typeof IPC.bridge.clearResults
+  | typeof IPC.workspace.selectFolder
+  | typeof IPC.workspace.createFolder
+  | typeof IPC.workspace.openExplorer
+  | typeof IPC.workspace.exportZip
+  | typeof IPC.workspace.initRules
+  | typeof IPC.workspace.scan
+  | typeof IPC.workspace.readFile
+  | typeof IPC.workspace.applyChanges
+  | typeof IPC.workspace.deleteFile
+  | typeof IPC.checkpoints.list
+  | typeof IPC.checkpoints.restore
+  | typeof IPC.agent.run
+  | typeof IPC.agent.cancel
+  | typeof IPC.terminal.start
+  | typeof IPC.terminal.write
+  | typeof IPC.terminal.run
+  | typeof IPC.terminal.getOutput
+  | typeof IPC.clipboard.read
+  | typeof IPC.clipboard.write
+  | typeof IPC.updater.check;
 
-export type IpcEventChannel = never;
+export type IpcEventChannel =
+  | typeof IPC.agent.step
+  | typeof IPC.agent.chunk
+  | typeof IPC.terminal.data
+  | typeof IPC.updater.available;
+
 export type IpcChannel = IpcInvokeChannel | IpcEventChannel;

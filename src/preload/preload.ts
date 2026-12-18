@@ -1,4 +1,4 @@
-// Inline copy of Phase 1 IPC channels so preload stays self-contained in Electron sandbox mode.
+// Inline copy of IPC channels so preload stays self-contained in Electron sandbox mode.
 const IPC = {
   studio: {
     getInit: "studio:get-init",
@@ -18,7 +18,44 @@ const IPC = {
     results: "bridge:results",
     clearResults: "bridge:clear-results",
   },
+  workspace: {
+    selectFolder: "workspace:select-folder",
+    createFolder: "workspace:create-folder",
+    openExplorer: "workspace:open-explorer",
+    exportZip: "workspace:export-zip",
+    initRules: "workspace:init-rules",
+    scan: "workspace:scan",
+    readFile: "workspace:read-file",
+    applyChanges: "workspace:apply-changes",
+    deleteFile: "workspace:delete-file",
+  },
+  checkpoints: {
+    list: "checkpoints:list",
+    restore: "checkpoints:restore",
+  },
+  agent: {
+    run: "agent:run",
+    cancel: "agent:cancel",
+    step: "agent:step",
+    chunk: "agent:chunk",
+  },
+  terminal: {
+    start: "terminal:start",
+    write: "terminal:write",
+    run: "terminal:run",
+    getOutput: "terminal:get-output",
+    data: "terminal:data",
+  },
+  clipboard: {
+    read: "clipboard:read",
+    write: "clipboard:write",
+  },
+  updater: {
+    check: "updater:check",
+    available: "update:available",
+  },
 } as const;
+
 import { contextBridge, ipcRenderer } from "electron";
 
 export interface FileNode {
@@ -74,27 +111,27 @@ contextBridge.exposeInMainWorld("zydive", {
     workspace?: string;
   }) => ipcRenderer.invoke(IPC.studio.reportIssue, payload),
   checkHealth: () => ipcRenderer.invoke(IPC.license.health),
-  checkUpdate: () => ipcRenderer.invoke("updater:check"),
+  checkUpdate: () => ipcRenderer.invoke(IPC.updater.check),
 
-  selectFolder: () => ipcRenderer.invoke("workspace:select-folder"),
+  selectFolder: () => ipcRenderer.invoke(IPC.workspace.selectFolder),
   createProjectFolder: (projectName: string, stack?: string) =>
-    ipcRenderer.invoke("workspace:create-folder", projectName, stack),
-  openInExplorer: (targetPath: string) => ipcRenderer.invoke("workspace:open-explorer", targetPath),
-  exportProjectZip: (folder: string) => ipcRenderer.invoke("workspace:export-zip", folder),
-  initRulesFile: (folder: string, stack?: string) => ipcRenderer.invoke("workspace:init-rules", folder, stack),
-  scanTree: (folder: string) => ipcRenderer.invoke("workspace:scan", folder),
-  readFile: (folder: string, relPath: string) => ipcRenderer.invoke("workspace:read-file", folder, relPath),
+    ipcRenderer.invoke(IPC.workspace.createFolder, projectName, stack),
+  openInExplorer: (targetPath: string) => ipcRenderer.invoke(IPC.workspace.openExplorer, targetPath),
+  exportProjectZip: (folder: string) => ipcRenderer.invoke(IPC.workspace.exportZip, folder),
+  initRulesFile: (folder: string, stack?: string) => ipcRenderer.invoke(IPC.workspace.initRules, folder, stack),
+  scanTree: (folder: string) => ipcRenderer.invoke(IPC.workspace.scan, folder),
+  readFile: (folder: string, relPath: string) => ipcRenderer.invoke(IPC.workspace.readFile, folder, relPath),
   applyChanges: (
     folder: string,
     changes: ParsedFileChange[],
     label?: string,
     autoBackup?: boolean
-  ) => ipcRenderer.invoke("workspace:apply-changes", folder, changes, label, autoBackup),
-  deleteFile: (folder: string, relPath: string) => ipcRenderer.invoke("workspace:delete-file", folder, relPath),
+  ) => ipcRenderer.invoke(IPC.workspace.applyChanges, folder, changes, label, autoBackup),
+  deleteFile: (folder: string, relPath: string) => ipcRenderer.invoke(IPC.workspace.deleteFile, folder, relPath),
 
-  listCheckpoints: (folder: string) => ipcRenderer.invoke("checkpoints:list", folder),
+  listCheckpoints: (folder: string) => ipcRenderer.invoke(IPC.checkpoints.list, folder),
   restoreCheckpoint: (folder: string, checkpointId: string) =>
-    ipcRenderer.invoke("checkpoints:restore", folder, checkpointId),
+    ipcRenderer.invoke(IPC.checkpoints.restore, folder, checkpointId),
 
   runAgent: (params: {
     licenseKey: string;
@@ -108,29 +145,29 @@ contextBridge.exposeInMainWorld("zydive", {
     temperature?: number;
     autoContinue?: boolean;
     isAutoHeal?: boolean;
-  }) => ipcRenderer.invoke("agent:run", params),
-  cancelAgent: () => ipcRenderer.invoke("agent:cancel"),
+  }) => ipcRenderer.invoke(IPC.agent.run, params),
+  cancelAgent: () => ipcRenderer.invoke(IPC.agent.cancel),
   onAgentStep: (cb: (step: string) => void) => {
     const listener = (_e: unknown, step: string) => cb(step);
-    ipcRenderer.on("agent:step", listener);
-    return () => ipcRenderer.removeListener("agent:step", listener);
+    ipcRenderer.on(IPC.agent.step, listener);
+    return () => ipcRenderer.removeListener(IPC.agent.step, listener);
   },
   onAgentChunk: (cb: (accumulated: string) => void) => {
     const listener = (_e: unknown, chunk: string) => cb(chunk);
-    ipcRenderer.on("agent:chunk", listener);
-    return () => ipcRenderer.removeListener("agent:chunk", listener);
+    ipcRenderer.on(IPC.agent.chunk, listener);
+    return () => ipcRenderer.removeListener(IPC.agent.chunk, listener);
   },
 
-  startTerminal: (cwd: string) => ipcRenderer.invoke("terminal:start", cwd),
-  writeTerminal: (input: string) => ipcRenderer.invoke("terminal:write", input),
-  runTerminalCommand: (cmd: string) => ipcRenderer.invoke("terminal:run", cmd),
-  getTerminalOutput: () => ipcRenderer.invoke("terminal:get-output"),
-  readClipboardText: () => ipcRenderer.invoke("clipboard:read"),
-  writeClipboardText: (text: string) => ipcRenderer.invoke("clipboard:write", text),
+  startTerminal: (cwd: string) => ipcRenderer.invoke(IPC.terminal.start, cwd),
+  writeTerminal: (input: string) => ipcRenderer.invoke(IPC.terminal.write, input),
+  runTerminalCommand: (cmd: string) => ipcRenderer.invoke(IPC.terminal.run, cmd),
+  getTerminalOutput: () => ipcRenderer.invoke(IPC.terminal.getOutput),
+  readClipboardText: () => ipcRenderer.invoke(IPC.clipboard.read),
+  writeClipboardText: (text: string) => ipcRenderer.invoke(IPC.clipboard.write, text),
   onTerminalData: (cb: (chunk: string) => void) => {
     const listener = (_e: unknown, chunk: string) => cb(chunk);
-    ipcRenderer.on("terminal:data", listener);
-    return () => ipcRenderer.removeListener("terminal:data", listener);
+    ipcRenderer.on(IPC.terminal.data, listener);
+    return () => ipcRenderer.removeListener(IPC.terminal.data, listener);
   },
 
   bridge: {
@@ -145,7 +182,7 @@ contextBridge.exposeInMainWorld("zydive", {
   },
   onUpdateAvailable: (cb: (info: { version: string; url: string }) => void) => {
     const listener = (_e: unknown, info: { version: string; url: string }) => cb(info);
-    ipcRenderer.on("update:available", listener);
-    return () => ipcRenderer.removeListener("update:available", listener);
+    ipcRenderer.on(IPC.updater.available, listener);
+    return () => ipcRenderer.removeListener(IPC.updater.available, listener);
   },
 });
