@@ -82,3 +82,5 @@ export class TerminalManager {
     this.proc = null;
   }
 }
+
+export const terminalManager = new TerminalManager();

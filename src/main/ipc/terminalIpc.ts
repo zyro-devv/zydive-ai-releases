@@ -1,25 +1,70 @@
-import { ipcMain } from "electron";
+import { ipcMain, BrowserWindow } from "electron";
 import { IPC } from "../../shared/contracts/ipcChannels";
-import { errResult, newRequestId, type IpcResult } from "../../shared/contracts/ipcEnvelopes";
+import { okResult, errResult, newRequestId, type IpcResult } from "../../shared/contracts/ipcEnvelopes";
+import { terminalManager } from "../terminal/ptyManager";
 
 export function registerTerminalIpc(): void {
-  ipcMain.handle(IPC.terminal.start, async (_e, _cwd: unknown): Promise<IpcResult<{ ok: boolean }>> => {
+  ipcMain.handle(IPC.terminal.start, async (_e, cwd: unknown): Promise<IpcResult<{ ok: boolean }>> => {
     const requestId = newRequestId();
-    return errResult(requestId, "NOT_IMPLEMENTED", "Phase 2 Korak 2 - ptyManager service wiring", "terminal.start not yet wired");
+    try {
+      if (typeof cwd !== "string" || !cwd) {
+        return errResult(requestId, "INVALID_PAYLOAD", "terminal.start expects a cwd path string.", "Missing cwd");
+      }
+      terminalManager.start(
+        cwd,
+        (chunk: string) => {
+          try {
+            const win = BrowserWindow.getAllWindows()[0];
+            if (win && !win.isDestroyed()) {
+              win.webContents.send(IPC.terminal.data, chunk);
+            }
+          } catch {
+            // Window may have closed mid-stream
+          }
+        },
+        (_code: number | null) => {
+          // Exit callback — terminal ended
+        }
+      );
+      return okResult(requestId, { ok: true });
+    } catch (err) {
+      return errResult(requestId, "TERMINAL_START_FAILED", "Check that the cwd path exists and the shell is available.", err instanceof Error ? err.message : String(err));
+    }
   });
 
-  ipcMain.handle(IPC.terminal.write, async (_e, _input: unknown): Promise<IpcResult<{ ok: boolean }>> => {
+  ipcMain.handle(IPC.terminal.write, async (_e, input: unknown): Promise<IpcResult<{ ok: boolean }>> => {
     const requestId = newRequestId();
-    return errResult(requestId, "NOT_IMPLEMENTED", "Phase 2 Korak 2 - ptyManager service wiring", "terminal.write not yet wired");
+    try {
+      if (typeof input !== "string") {
+        return errResult(requestId, "INVALID_PAYLOAD", "terminal.write expects a string input.", "Invalid terminal input");
+      }
+      terminalManager.write(input);
+      return okResult(requestId, { ok: true });
+    } catch (err) {
+      return errResult(requestId, "TERMINAL_WRITE_FAILED", "Restart the terminal session and try again.", err instanceof Error ? err.message : String(err));
+    }
   });
 
-  ipcMain.handle(IPC.terminal.run, async (_e, _cmd: unknown): Promise<IpcResult<{ ok: boolean }>> => {
+  ipcMain.handle(IPC.terminal.run, async (_e, cmd: unknown): Promise<IpcResult<{ ok: boolean }>> => {
     const requestId = newRequestId();
-    return errResult(requestId, "NOT_IMPLEMENTED", "Phase 2 Korak 2 - ptyManager service wiring", "terminal.run not yet wired");
+    try {
+      if (typeof cmd !== "string") {
+        return errResult(requestId, "INVALID_PAYLOAD", "terminal.run expects a command string.", "Invalid terminal command");
+      }
+      terminalManager.runCommand(cmd);
+      return okResult(requestId, { ok: true });
+    } catch (err) {
+      return errResult(requestId, "TERMINAL_RUN_FAILED", "Restart the terminal session and try again.", err instanceof Error ? err.message : String(err));
+    }
   });
 
   ipcMain.handle(IPC.terminal.getOutput, async (): Promise<IpcResult<string>> => {
     const requestId = newRequestId();
-    return errResult(requestId, "NOT_IMPLEMENTED", "Phase 2 Korak 2 - ptyManager service wiring", "terminal.getOutput not yet wired");
+    try {
+      const out = terminalManager.getRecentOutput();
+      return okResult(requestId, out);
+    } catch (err) {
+      return errResult(requestId, "TERMINAL_GET_OUTPUT_FAILED", "Restart the terminal session.", err instanceof Error ? err.message : String(err));
+    }
   });
 }

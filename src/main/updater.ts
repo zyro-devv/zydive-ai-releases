@@ -4,6 +4,7 @@ import fs from "fs";
 import https from "https";
 import path from "path";
 import { checkRemoteHealth } from "./license/authService";
+import { IPC } from "../shared/contracts/ipcChannels";
 
 export interface UpdateStatus {
   available: boolean;
@@ -137,7 +138,7 @@ export async function runSilentUpdateCheck(mainWindow?: BrowserWindow): Promise<
   cachedLatestStatus = status;
 
   if (mainWindow && !mainWindow.isDestroyed()) {
-    mainWindow.webContents.send("studio:update-available", status);
+    mainWindow.webContents.send(IPC.updater.available, status);
   }
 
   return status;
