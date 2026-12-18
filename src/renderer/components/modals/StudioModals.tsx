@@ -82,7 +82,7 @@ export const IssueReportModal: React.FC = () => {
           setIssueModalOpen(false);
         }, 1200);
       } else {
-        setStatusMsg(res.error || "Failed to send report.");
+        setStatusMsg((typeof res.error === "string" ? res.error : res.error?.message) || "Failed to send report.");
       }
     } catch {
       setStatusMsg("Network error while sending report.");
