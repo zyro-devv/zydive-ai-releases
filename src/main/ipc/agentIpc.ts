@@ -199,7 +199,7 @@ export function registerAgentIpc(): void {
       } else if (lower.includes("missing_hwid")) {
         rootCause = "MISSING_HWID";
         recovery = "Restart zYDive AI to refresh HWID and retry.";
-      } else if (lower.includes("401") || lower.includes("unauthorized") || lower.includes("invalid_key_format")) {
+      } else if (lower.includes("401") || lower.includes("unauthorized") || lower.includes("invalid_key_format") || lower.includes("not_found")) {
         rootCause = "AUTH_INVALID";
         recovery = "License key is invalid. Sign in or enter a valid license key.";
       } else if (lower.includes("429") || lower.includes("rate") || lower.includes("rate_limited")) {

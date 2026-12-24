@@ -1,5 +1,5 @@
 import type { LanguageProfile } from "./prompts";
-import { selectModelForRoute, type TaskRouteMode } from "./router";
+import type { TaskRouteMode } from "./router";
 import { getMachineHwid } from "../license/hwid";
 
 export interface ChatMessage {
@@ -37,7 +37,6 @@ export interface RunComposerAgentParams {
 }
 
 const WORKER_CHAT_URL = "https://zydive-proxy.zyroxcor.workers.dev/api/chat";
-const VISION_MODELS = ["google/gemini-2.5-flash", "openai/gpt-4o-mini"];
 
 async function callVisionModel(licenseKey: string, hwid: string, messages: ChatMessage[], signal?: AbortSignal) {
   let lastErr: unknown = null;
@@ -233,7 +232,6 @@ export async function runComposerAgent(params: RunComposerAgentParams): Promise<
 
   const hasImages = images && images.length > 0;
   const routeMode: TaskRouteMode = route || "code";
-  const model = selectModelForRoute(routeMode);
 
   try {
     let reply: string;
