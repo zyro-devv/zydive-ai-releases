@@ -26,6 +26,7 @@ async function fetchWithTimeout(
 
 export interface LicenseMeta {
   ok: boolean;
+  code?: string;
   plan?: string;
   days_left?: string;
   usage_count?: number;
@@ -145,7 +146,7 @@ export async function verifyLicenseKey(licenseKey: string): Promise<LicenseMeta 
 
   try {
     const resp = await fetchWithTimeout(
-      `${WORKER_BASE_URL}/verify`,
+      `${WORKER_BASE_URL}/api/verify`,
       {
         method: "POST",
         headers: {
@@ -160,11 +161,15 @@ export async function verifyLicenseKey(licenseKey: string): Promise<LicenseMeta 
 
     const data = (await resp.json().catch(() => ({}))) as LicenseMeta;
     if (!resp.ok || !data.ok) {
+      const errCode = data.code || "";
+      const isHwidMismatch = errCode === "HWID_MISMATCH" || (data.error || "").toLowerCase().includes("another pc") || (data.error || "").toLowerCase().includes("another device");
       return {
         ok: false,
+        code: errCode || undefined,
         hwid,
         error: data.error || `Greška pri provjeri licence (${resp.status}).`,
-      };
+        hwidMismatch: isHwidMismatch || undefined,
+      } as LicenseMeta & { hwid: string; hwidMismatch?: boolean };
     }
 
     saveEncryptedLicense(cleanKey, {
@@ -187,11 +192,11 @@ export async function verifyLicenseKey(licenseKey: string): Promise<LicenseMeta 
   }
 }
 
-export async function submitLicenseOrder(order: OrderPayload): Promise<{ ok: boolean; error?: string }> {
+export async function submitLicenseOrder(order: OrderPayload): Promise<{ ok: boolean; code?: string; error?: string }> {
   const hwid = getMachineHwid();
   try {
     const resp = await fetchWithTimeout(
-      `${WORKER_BASE_URL}/order`,
+      `${WORKER_BASE_URL}/api/order`,
       {
         method: "POST",
         headers: {
@@ -203,10 +208,11 @@ export async function submitLicenseOrder(order: OrderPayload): Promise<{ ok: boo
       ORDER_TIMEOUT_MS
     );
 
-    const data = (await resp.json().catch(() => ({}))) as { ok?: boolean; error?: string };
+    const data = (await resp.json().catch(() => ({}))) as { ok?: boolean; error?: string; code?: string };
     if (!resp.ok || !data.ok) {
       return {
         ok: false,
+        code: data.code || undefined,
         error: data.error || `Slanje porudžbine nije uspjelo (HTTP ${resp.status}).`,
       };
     }
@@ -225,7 +231,7 @@ export async function checkRemoteHealth(): Promise<{
   try {
     // Prvo probaj ultra-lagan /ping (brži, bez env čitanja); fallback na /health za stari deploy
     let resp = await fetchWithTimeout(
-      `${WORKER_BASE_URL}/ping`,
+      `${WORKER_BASE_URL}/health`,
       { method: "GET" },
       HEALTH_TIMEOUT_MS
     );
