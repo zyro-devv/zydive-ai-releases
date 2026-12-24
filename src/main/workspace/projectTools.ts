@@ -3,6 +3,64 @@ import path from "path";
 import zlib from "zlib";
 import { FileNode } from "./fileSystem";
 
+// === Security: path validation ===
+// Blocklist of system-critical directories where we must never create/modify files.
+// Prevents path traversal from a renderer-supplied parentDir or folder.
+const SYSTEM_BLOCKLIST_PREFIXES = [
+  "c:\\windows",
+  "c:\\program files",
+  "c:\\program files (x86)",
+  "c:\\programdata",
+  "c:\\system volume information",
+  "/etc",
+  "/usr",
+  "/bin",
+  "/sbin",
+  "/boot",
+  "/dev",
+  "/proc",
+  "/sys",
+  "/system",
+  "/library",
+  "/private",
+];
+
+function normalizePathForCheck(p: string): string {
+  try {
+    return path.resolve(p).replace(/\\/g, "/").toLowerCase();
+  } catch {
+    return String(p || "").replace(/\\/g, "/").toLowerCase();
+  }
+}
+
+/**
+ * Validates that an absolute path is safe to write to.
+ * Throws Error with "UNSAFE_PATH: ..." prefix on violation.
+ * Checks:
+ *  - path must be absolute
+ *  - path must not be empty
+ *  - path must not contain ".." segments after normalization
+ *  - path must not be inside a blocklisted system directory
+ */
+function assertSafeAbsolutePath(p: string, label: string): void {
+  const raw = String(p || "").trim();
+  if (!raw) {
+    throw new Error(`UNSAFE_PATH: ${label} is empty`);
+  }
+  if (!path.isAbsolute(raw)) {
+    throw new Error(`UNSAFE_PATH: ${label} must be an absolute path (got: ${raw})`);
+  }
+  const normalized = normalizePathForCheck(raw);
+  if (normalized.includes("/../") || normalized.endsWith("/..") || normalized === "..") {
+    throw new Error(`UNSAFE_PATH: ${label} contains parent traversal (got: ${raw})`);
+  }
+  for (const prefix of SYSTEM_BLOCKLIST_PREFIXES) {
+    if (normalized === prefix || normalized.startsWith(prefix + "/")) {
+      throw new Error(`UNSAFE_PATH: ${label} targets a protected system directory (got: ${raw})`);
+    }
+  }
+}
+
 const RULES_TEMPLATES: Record<string, string> = {
   lua: `# zYDive AI Project Rules (.zydiverules)
 - Target: Lua / Luau (Roblox / FiveM / Standalone).
@@ -37,6 +95,7 @@ export function createStarterProjectFolder(
   projectName: string,
   stack = "auto"
 ): string {
+  assertSafeAbsolutePath(baseFolder, "baseFolder");
   const safeName =
     (projectName || "zYDive-Project")
       .replace(/[<>:"/\\|?*]+/g, "-")
@@ -62,6 +121,7 @@ export function createStarterProjectFolder(
 }
 
 export function ensureProjectRulesFile(folder: string, stack = "auto"): string {
+  assertSafeAbsolutePath(folder, "folder");
   fs.mkdirSync(folder, { recursive: true });
   const rulesPath = path.join(folder, ".zydiverules");
   if (!fs.existsSync(rulesPath)) {
@@ -109,6 +169,8 @@ function collectFilesForZip(
 }
 
 export function createProjectZipArchive(folder: string, zipOutPath: string): void {
+  assertSafeAbsolutePath(folder, "folder");
+  assertSafeAbsolutePath(zipOutPath, "zipOutPath");
   const files: Array<{ relPath: string; fullPath: string }> = [];
   collectFilesForZip(folder, folder, files);
 

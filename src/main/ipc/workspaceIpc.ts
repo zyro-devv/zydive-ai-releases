@@ -47,7 +47,11 @@ export function registerWorkspaceIpc(): void {
       const checkpoints = listCheckpoints(fullPath);
       return okResult(requestId, { ok: true, folder: fullPath, tree, checkpoints });
     } catch (err) {
-      return errResult(requestId, "CREATE_FOLDER_FAILED", "Check that the parent directory is writable and try again.", err instanceof Error ? err.message : String(err));
+      const errMsg = err instanceof Error ? err.message : String(err);
+      if (errMsg.startsWith("UNSAFE_PATH:")) {
+        return errResult(requestId, "UNSAFE_PATH", "The selected folder is not allowed (system directory or invalid path). Choose a folder inside your workspace.", errMsg);
+      }
+      return errResult(requestId, "CREATE_FOLDER_FAILED", "Check that the parent directory is writable and try again.", errMsg);
     }
   });
 
@@ -74,7 +78,11 @@ export function registerWorkspaceIpc(): void {
       createProjectZipArchive(folder, zipOutPath);
       return okResult(requestId, { ok: true, zipPath: zipOutPath });
     } catch (err) {
-      return errResult(requestId, "EXPORT_ZIP_FAILED", "Check that the workspace folder is readable and the output path is writable.", err instanceof Error ? err.message : String(err));
+      const errMsg = err instanceof Error ? err.message : String(err);
+      if (errMsg.startsWith("UNSAFE_PATH:")) {
+        return errResult(requestId, "UNSAFE_PATH", "The folder or zip output path is not allowed (system directory or invalid path). Choose a path inside your workspace.", errMsg);
+      }
+      return errResult(requestId, "EXPORT_ZIP_FAILED", "Check that the workspace folder is readable and the output path is writable.", errMsg);
     }
   });
 
@@ -90,7 +98,11 @@ export function registerWorkspaceIpc(): void {
       const checkpoints = listCheckpoints(folder);
       return okResult(requestId, { ok: true, rulesContent, tree, checkpoints });
     } catch (err) {
-      return errResult(requestId, "INIT_RULES_FAILED", "Check that the workspace folder is writable.", err instanceof Error ? err.message : String(err));
+      const errMsg = err instanceof Error ? err.message : String(err);
+      if (errMsg.startsWith("UNSAFE_PATH:")) {
+        return errResult(requestId, "UNSAFE_PATH", "The folder is not allowed (system directory or invalid path). Choose a folder inside your workspace.", errMsg);
+      }
+      return errResult(requestId, "INIT_RULES_FAILED", "Check that the workspace folder is writable.", errMsg);
     }
   });
 
