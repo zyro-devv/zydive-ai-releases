@@ -68,7 +68,7 @@ export const TitleBar: React.FC = () => {
   const activeLang = LANGUAGES.find((l) => l.code === lang) || LANGUAGES[0];
 
   return (
-    <header className="h-11 bg-[#111113] border-b border-white/[0.07] flex items-center justify-between px-3 select-none titlebar-drag shrink-0">
+    <header className="h-11 bg-studio-surface border-b border-studio-hairline flex items-center justify-between px-3 select-none titlebar-drag shrink-0">
       <div className="flex items-center gap-2.5 titlebar-no-drag">
         <div className="flex items-center gap-2">
           <img
@@ -84,7 +84,7 @@ export const TitleBar: React.FC = () => {
             <button
               type="button"
               onClick={handleOpenFolder}
-              className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-white/[0.07] text-xs text-zinc-200 transition"
+              className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-studio-bg hover:bg-studio-elevated border border-studio-hairline text-xs text-zinc-200 transition"
               title={workspaceRoot || t("openFolder")}
             >
               <FolderOpen className="w-3.5 h-3.5 text-zinc-300" />
@@ -97,7 +97,7 @@ export const TitleBar: React.FC = () => {
               className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-xs transition ${
                 terminalOpen
                   ? "bg-zinc-800 border-zinc-700 text-white"
-                  : "bg-zinc-900 border-white/[0.07] text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800/70"
+                  : "bg-studio-bg border-studio-hairline text-zinc-400 hover:text-zinc-200 hover:bg-studio-elevated/70"
               }`}
             >
               <TerminalIcon className="w-3.5 h-3.5" />
@@ -132,7 +132,7 @@ export const TitleBar: React.FC = () => {
           type="button"
           onClick={() => window.zydive.openExternal("https://discord.gg/EDw29bfazJ")}
           title="Discord"
-          className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-white/[0.07] text-[11px] text-zinc-200 transition"
+          className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-studio-bg hover:bg-studio-elevated border border-studio-hairline text-[11px] text-zinc-200 transition"
         >
           <MessageCircle className="w-3.5 h-3.5 text-zinc-300" />
           <span className="hidden md:inline">Discord</span>
@@ -143,7 +143,7 @@ export const TitleBar: React.FC = () => {
             type="button"
             onClick={() => setSettingsOpen(true)}
             title={t("settings")}
-            className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-white/[0.07] text-[11px] text-zinc-200 transition"
+            className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-studio-bg hover:bg-studio-elevated border border-studio-hairline text-[11px] text-zinc-200 transition"
           >
             <Settings className="w-3.5 h-3.5 text-zinc-300" />
             <span className="hidden md:inline">{t("settings")}</span>
@@ -151,7 +151,7 @@ export const TitleBar: React.FC = () => {
         )}
 
         {isAuthenticated && (
-          <div className="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-zinc-900 border border-white/[0.07] text-[11px]">
+          <div className="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-studio-bg border border-studio-hairline text-[11px]">
             <span className="w-1.5 h-1.5 rounded-full bg-zinc-200" />
             <span className="text-zinc-200 font-medium">{planLabel}</span>
             <span className="text-zinc-500">• {daysLeft}</span>
@@ -163,14 +163,14 @@ export const TitleBar: React.FC = () => {
             type="button"
             onClick={() => setLangOpen((prev) => !prev)}
             aria-expanded={langOpen}
-            className="flex items-center gap-1.5 bg-[#111113] hover:bg-zinc-800 border border-white/[0.07] rounded-lg px-2.5 py-1 text-[11px] font-medium text-zinc-200 transition cursor-pointer focus:outline-none"
+            className="flex items-center gap-1.5 bg-studio-surface hover:bg-studio-elevated border border-studio-hairline rounded-lg px-2.5 py-1 text-[11px] font-medium text-zinc-200 transition cursor-pointer focus:outline-none"
           >
             <span>{activeLang.label}</span>
             <ChevronDown className="w-3 h-3 text-zinc-400" />
           </button>
 
           {langOpen && (
-            <div className="absolute right-0 mt-1.5 w-36 bg-[#111113] border border-white/[0.07] rounded-xl shadow-2xl py-1 z-50">
+            <div className="absolute right-0 mt-1.5 w-36 bg-studio-surface border border-studio-hairline rounded-xl shadow-panel py-1 z-50">
               {LANGUAGES.map((item) => {
                 const selected = item.code === lang;
                 return (

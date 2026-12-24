@@ -39,17 +39,17 @@ export const Sidebar: React.FC = () => {
     }
   };
 
+  const tabBase = "flex-1 flex items-center justify-center gap-1.5 py-1.5 px-2 text-[11px] font-medium transition border-b-2";
+  const tabActive = "text-white border-studio-accent";
+  const tabInactive = "text-zinc-500 hover:text-zinc-200 border-transparent";
+
   return (
-    <aside className="w-64 h-full bg-[#0c0c0e] border-r border-white/[0.07] flex flex-col shrink-0 select-none overflow-hidden">
-      <div className="h-9 px-2 border-b border-white/[0.07] flex items-center justify-between gap-1 shrink-0">
+    <aside className="w-64 h-full bg-studio-bg border-r border-studio-hairline flex flex-col shrink-0 select-none overflow-hidden">
+      <div className="h-9 px-1 border-b border-studio-hairline flex items-center gap-0.5 shrink-0">
         <button
           type="button"
           onClick={() => setSection("files")}
-          className={`flex-1 flex items-center justify-center gap-1.5 py-1 px-2 rounded-md text-[11px] font-medium transition ${
-            section === "files"
-              ? "bg-zinc-800 text-white border border-zinc-700"
-              : "text-zinc-400 hover:text-zinc-200 hover:bg-zinc-900"
-          }`}
+          className={`${tabBase} ${section === "files" ? tabActive : tabInactive}`}
         >
           <FolderTree className="w-3.5 h-3.5 shrink-0" />
           <span className="truncate">Files</span>
@@ -58,11 +58,7 @@ export const Sidebar: React.FC = () => {
         <button
           type="button"
           onClick={() => setSection("chats")}
-          className={`flex-1 flex items-center justify-center gap-1.5 py-1 px-2 rounded-md text-[11px] font-medium transition ${
-            section === "chats"
-              ? "bg-zinc-800 text-white border border-zinc-700"
-              : "text-zinc-400 hover:text-zinc-200 hover:bg-zinc-900"
-          }`}
+          className={`${tabBase} ${section === "chats" ? tabActive : tabInactive}`}
         >
           <MessageSquare className="w-3.5 h-3.5 shrink-0" />
           <span className="truncate">Chats</span>
@@ -71,11 +67,7 @@ export const Sidebar: React.FC = () => {
         <button
           type="button"
           onClick={() => setSection("checkpoints")}
-          className={`flex-1 flex items-center justify-center gap-1.5 py-1 px-2 rounded-md text-[11px] font-medium transition ${
-            section === "checkpoints"
-              ? "bg-zinc-800 text-white border border-zinc-700"
-              : "text-zinc-400 hover:text-zinc-200 hover:bg-zinc-900"
-          }`}
+          className={`${tabBase} ${section === "checkpoints" ? tabActive : tabInactive}`}
         >
           <History className="w-3.5 h-3.5 shrink-0" />
           <span className="truncate">Checkpoints</span>
@@ -90,15 +82,15 @@ export const Sidebar: React.FC = () => {
             <button
               type="button"
               onClick={() => createNewSession()}
-              className="w-full flex items-center justify-center gap-2 py-2 px-3 rounded-lg bg-zinc-100 hover:bg-gradient-to-r from-[#7C3AED] to-[#6366F1] text-zinc-950 font-semibold text-xs font-semibold transition shadow-sm"
+              className="w-full flex items-center justify-center gap-2 py-2 px-3 rounded-lg bg-studio-accent hover:bg-studio-accentGlow text-white font-medium text-xs transition"
             >
               <Plus className="w-4 h-4 shrink-0" />
-              <span>+ New Chat</span>
+              <span>New Chat</span>
             </button>
 
-            <div className="space-y-1">
+            <div className="space-y-0.5">
               {visibleSessions.length === 0 ? (
-                <p className="text-[11px] text-zinc-500 text-center py-4 px-2">
+                <p className="text-[11px] text-studio-muted text-center py-4 px-2">
                   No chat sessions yet.
                 </p>
               ) : (
@@ -116,15 +108,15 @@ export const Sidebar: React.FC = () => {
                           switchSession(s.id);
                         }
                       }}
-                      className={`group w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg text-xs cursor-pointer transition ${
+                      className={`group w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg text-xs cursor-pointer transition border-l-2 ${
                         isActive
-                          ? "bg-zinc-800/90 text-white border border-zinc-700 font-medium"
-                          : "text-zinc-400 hover:text-zinc-200 hover:bg-zinc-900/90 border border-transparent"
+                          ? "bg-studio-elevated text-white border-studio-accent font-medium"
+                          : "text-zinc-400 hover:text-zinc-200 hover:bg-studio-elevated/50 border-transparent"
                       }`}
                     >
                       <div className="min-w-0 flex-1">
                         <div className="truncate">{s.title || "New Build Session"}</div>
-                        <div className="text-[10px] text-zinc-500">
+                        <div className="text-[10px] text-studio-muted">
                           {s.messages.length} {s.messages.length === 1 ? "message" : "messages"}
                         </div>
                       </div>
@@ -133,7 +125,7 @@ export const Sidebar: React.FC = () => {
                         onClick={(e) => handleDeleteSession(e, s.id)}
                         title="Delete chat"
                         aria-label="Delete chat"
-                        className="p-1 rounded-md text-zinc-500 hover:text-red-400 hover:bg-zinc-800 opacity-75 group-hover:opacity-100 shrink-0 transition"
+                        className="p-1 rounded-md text-zinc-500 hover:text-studio-danger hover:bg-zinc-800 opacity-0 group-hover:opacity-100 shrink-0 transition"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
@@ -148,22 +140,22 @@ export const Sidebar: React.FC = () => {
         {section === "checkpoints" && (
           <div className="p-2.5 space-y-1.5">
             {checkpoints.length === 0 ? (
-              <p className="text-xs text-zinc-500 text-center mt-6 px-3">
+              <p className="text-xs text-studio-muted text-center mt-6 px-3">
                 {t("noCheckpoints") || "No checkpoints created yet."}
               </p>
             ) : (
               checkpoints.map((cp) => (
                 <div
                   key={cp.id}
-                  className="p-2.5 rounded-xl bg-[#111115] border border-white/[0.07] text-xs space-y-1.5"
+                  className="p-2.5 rounded-lg bg-studio-surface border border-studio-hairline text-xs space-y-1.5"
                 >
                   <div className="font-medium text-zinc-200 truncate">{cp.label}</div>
-                  <div className="flex items-center justify-between text-[10px] text-zinc-500">
+                  <div className="flex items-center justify-between text-[10px] text-studio-muted">
                     <span>{cp.fileCount} files</span>
                     <button
                       type="button"
                       onClick={() => void handleRestore(cp.id)}
-                      className="text-zinc-200 hover:text-white underline"
+                      className="text-zinc-300 hover:text-studio-accentGlow transition"
                     >
                       Restore
                     </button>
