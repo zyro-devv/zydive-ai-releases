@@ -1,6 +1,7 @@
 import { ipcMain, BrowserWindow } from "electron";
 import { IPC } from "../../shared/contracts/ipcChannels";
 import { okResult, errResult, newRequestId, type IpcResult } from "../../shared/contracts/ipcEnvelopes";
+import path from "path";
 import { terminalManager } from "../terminal/ptyManager";
 
 export function registerTerminalIpc(): void {
@@ -9,6 +10,9 @@ export function registerTerminalIpc(): void {
     try {
       if (typeof cwd !== "string" || !cwd) {
         return errResult(requestId, "INVALID_PAYLOAD", "terminal.start expects a cwd path string.", "Missing cwd");
+      }
+      if (!path.isAbsolute(cwd)) {
+        return errResult(requestId, "INVALID_PAYLOAD", "terminal.start requires an absolute cwd path (e.g. C:\\Users\\... or /home/...).", "cwd must be absolute: " + cwd);
       }
       const sendChunk = (chunk: string): void => {
         try {

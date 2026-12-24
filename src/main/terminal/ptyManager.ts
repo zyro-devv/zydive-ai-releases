@@ -7,6 +7,10 @@ export class TerminalManager {
   private onDataCallback?: (chunk: string) => void;
   private onExitCallback?: (code: number | null) => void;
 
+  // SECURITY(phase3-3b): cwd is intentionally not restricted to workspaceRoot - the
+  // integrated terminal is a global developer tool (like VS Code's). The terminalIpc
+  // handler validates path.isAbsolute(cwd); workspace confinement is the renderer's
+  // responsibility (it passes workspaceRoot or a user-chosen folder from the dialog).
   public start(
     cwd: string,
     onData: (chunk: string) => void,

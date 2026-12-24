@@ -162,7 +162,10 @@ class McpStdioConnection {
       try {
         const isWinCmd = process.platform === "win32" && !cmd.toLowerCase().endsWith(".exe");
         const child = isWinCmd
-          ? spawn("cmd.exe", ["/c", cmd, ...args], { env, stdio: "pipe" })
+          // SECURITY(phase3-3b): cmd.exe /c interpolates cmd and args into a shell string.
+        // This is a shell-injection surface if mcp.json is ever writable by an attacker.
+        // Not refactored in Phase 3 (would break .cmd/.bat entries). Tracked for Phase 5.
+        ? spawn("cmd.exe", ["/c", cmd, ...args], { env, stdio: "pipe" })
           : spawn(cmd, args, { env, stdio: "pipe" });
 
         this.proc = child;
@@ -270,19 +273,54 @@ class McpStdioConnection {
     this.proc.stdin.write(payload);
   }
 
-  public request(method: string, params: Record<string, unknown>, timeoutMs = 15000): Promise<unknown> {
+  public request(method: string, params: Record<string, unknown>, timeoutMs = 15000, signal?: AbortSignal): Promise<unknown> {
     if (!this.proc || this.proc.killed) {
       return Promise.reject(new Error(`MCP server '${this.name}' is not running.`));
     }
+    if (signal?.aborted) {
+      return Promise.reject(new Error("MCP request aborted"));
+    }
     const id = this.nextId++;
     return new Promise((resolve, reject) => {
-      const timer = setTimeout(() => {
+      let settled = false;
+      let timer: NodeJS.Timeout | undefined;
+      const onAbort = signal
+        ? () => {
+            if (settled) return;
+            settled = true;
+            this.pending.delete(id);
+            if (timer) clearTimeout(timer);
+            reject(new Error("MCP request aborted"));
+          }
+        : undefined;
+      const cleanup = (): void => {
+        if (signal && onAbort) {
+          try { signal.removeEventListener("abort", onAbort); } catch {}
+        }
+      };
+      timer = setTimeout(() => {
+        if (settled) return;
+        settled = true;
         this.pending.delete(id);
+        cleanup();
         reject(new Error(`MCP request '${method}' timed out on '${this.name}'.`));
       }, timeoutMs);
+      if (signal && onAbort) {
+        signal.addEventListener("abort", onAbort, { once: true });
+      }
       this.pending.set(id, { resolve, reject, timer });
       const payload = JSON.stringify({ jsonrpc: "2.0", id, method, params }) + "\n";
-      this.proc!.stdin.write(payload);
+      try {
+        this.proc!.stdin.write(payload);
+      } catch (err) {
+        if (!settled) {
+          settled = true;
+          this.pending.delete(id);
+          if (timer) clearTimeout(timer);
+          cleanup();
+          reject(err instanceof Error ? err : new Error(String(err)));
+        }
+      }
     });
   }
 
@@ -663,7 +701,7 @@ class McpManagerService {
     return null;
   }
 
-  public async callTool(qualifiedName: string, args: Record<string, unknown>): Promise<string> {
+  public async callTool(qualifiedName: string, args: Record<string, unknown>, signal?: AbortSignal): Promise<string> {
     const builtin = BUILTIN_STUDIO_TOOLS.find((t) => t.qualifiedName === qualifiedName);
     if (builtin) {
       if (!studioBridge.isRunning()) {
@@ -692,7 +730,7 @@ class McpManagerService {
       const res = (await conn.request("tools/call", {
         name: tool.toolName,
         arguments: args || {},
-      })) as {
+      }, 15000, signal)) as {
         content?: Array<{ type?: string; text?: string }>;
         isError?: boolean;
       };
