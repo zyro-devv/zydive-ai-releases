@@ -52,6 +52,7 @@ const IPC = {
   },
   updater: {
     check: "updater:check",
+    install: "updater:install",
     available: "update:available",
   },
   mcp: {
@@ -119,6 +120,7 @@ contextBridge.exposeInMainWorld("zydive", {
   }) => ipcRenderer.invoke(IPC.studio.reportIssue, payload),
   checkHealth: () => ipcRenderer.invoke(IPC.license.health),
   checkUpdate: () => ipcRenderer.invoke(IPC.updater.check),
+  installUpdateNow: () => ipcRenderer.invoke(IPC.updater.install),
 
   selectFolder: () => ipcRenderer.invoke(IPC.workspace.selectFolder),
   createProjectFolder: (projectName: string, stack?: string) =>

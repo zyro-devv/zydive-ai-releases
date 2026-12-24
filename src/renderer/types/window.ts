@@ -54,6 +54,7 @@ export interface ZydiveBridge {
   submitIssueReport: (payload: { title: string; description: string; hwid?: string; version?: string; workspace?: string; }) => Promise<IpcResult<{ queued: boolean }>>;
   checkHealth: () => Promise<IpcResult<{ ok: boolean; latest_version?: string; download_url?: string }>>;
   checkUpdate: () => Promise<{ available: boolean; currentVersion: string; latestVersion?: string; downloadUrl?: string }>;
+  installUpdateNow: () => Promise<{ ok: boolean; error?: string }>;
   onUpdateAvailable: (cb: (info: { version: string; url: string }) => void) => () => void;
   selectFolder: () => Promise<{ folder: string; tree: FileNode[]; checkpoints: CheckpointMeta[]; } | null>;
   createProjectFolder: (projectName: string, stack?: string, parentDir?: string) => Promise<{ ok: boolean; error?: string; folder?: string; tree?: FileNode[]; checkpoints?: CheckpointMeta[]; }>;

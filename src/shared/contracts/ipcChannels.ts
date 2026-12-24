@@ -51,6 +51,7 @@ export const IPC = {
   },
   updater: {
     check: "updater:check",
+    install: "updater:install",
     available: "update:available",
   },
   mcp: {
