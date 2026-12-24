@@ -115,7 +115,7 @@ async function callTextModelStream(
   licenseKey: string,
   hwid: string,
   messages: ChatMessage[],
-  model: string,
+  routeMode: TaskRouteMode,
   onChunk: (chunk: string) => void,
   signal?: AbortSignal
 ): Promise<string> {
@@ -126,7 +126,7 @@ async function callTextModelStream(
       "X-HWID": hwid,
       "Content-Type": "application/json",
     },
-    body: JSON.stringify({ messages, stream: true, task_mode: model }),
+    body: JSON.stringify({ messages, stream: true, task_mode: routeMode }),
     signal,
   });
 
@@ -245,9 +245,9 @@ export async function runComposerAgent(params: RunComposerAgentParams): Promise<
       if (reply) emitChunk(reply);
       emitStep("Response complete.");
     } else {
-      emitStep("Routing to " + model + " (mode: " + routeMode + ")...");
+      emitStep("Routing to " + routeMode + " model...");
       emitStep("Streaming response...");
-      reply = await callTextModelStream(licenseKey, hwid, enriched, model, emitChunk, signal);
+      reply = await callTextModelStream(licenseKey, hwid, enriched, routeMode, emitChunk, signal);
       emitStep("Response complete.");
     }
 
