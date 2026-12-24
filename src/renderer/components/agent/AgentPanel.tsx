@@ -339,6 +339,7 @@ export const AgentPanel: React.FC<AgentPanelProps> = ({
     });
 
     setAgentRunning(true, "Connecting to zYDive AI...");
+    void window.zydive.setTaskbarState({ busy: true, progress: 0.45 });
 
     const historyPayload = activeSession.messages.map((m) => ({
       role: m.role,

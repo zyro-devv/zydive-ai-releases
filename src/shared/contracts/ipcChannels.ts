@@ -5,6 +5,7 @@ export const IPC = {
     windowAction: "studio:window-action",
     openExternal: "studio:open-external",
     reportIssue: "studio:report-issue",
+    setTaskbarState: "studio:set-taskbar-state",
   },
   license: {
     verify: "license:verify",
@@ -69,6 +70,7 @@ export type IpcInvokeChannel =
   | typeof IPC.studio.windowAction
   | typeof IPC.studio.openExternal
   | typeof IPC.studio.reportIssue
+  | typeof IPC.studio.setTaskbarState
   | typeof IPC.license.verify
   | typeof IPC.license.order
   | typeof IPC.license.health

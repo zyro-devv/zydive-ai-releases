@@ -6,6 +6,7 @@ const IPC = {
     windowAction: "studio:window-action",
     openExternal: "studio:open-external",
     reportIssue: "studio:report-issue",
+    setTaskbarState: "studio:set-taskbar-state",
   },
   license: {
     verify: "license:verify",
@@ -157,6 +158,8 @@ contextBridge.exposeInMainWorld("zydive", {
     skillId?: string;
   }) => ipcRenderer.invoke(IPC.agent.run, params),
   cancelAgent: () => ipcRenderer.invoke(IPC.agent.cancel),
+  setTaskbarState: (payload: { busy?: boolean; progress?: number; flash?: boolean; error?: boolean }) =>
+    ipcRenderer.invoke(IPC.studio.setTaskbarState, payload),
   onAgentStep: (cb: (step: string) => void) => {
     const listener = (_e: unknown, step: string) => cb(step);
     ipcRenderer.on(IPC.agent.step, listener);

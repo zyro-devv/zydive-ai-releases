@@ -3,6 +3,7 @@ import path from "path";
 import fs from "fs";
 import { trayController } from "./tray";
 import { registerAllIpc } from "./ipc/registerAll";
+import { IPC } from "../shared/contracts/ipcChannels";
 
 const isDev = !app.isPackaged;
 const URL_RE = /^https?:\/\//i;
@@ -88,7 +89,7 @@ function createWindow(): void {
 
 function registerIpc(): void {
   registerAllIpc();
-  ipcMain.handle("window:setTaskbarState", (_event, payload: { busy?: boolean; progress?: number; flash?: boolean; error?: boolean }) => {
+  ipcMain.handle(IPC.studio.setTaskbarState, (_event, payload: { busy?: boolean; progress?: number; flash?: boolean; error?: boolean }) => {
     if (!mainWindow || mainWindow.isDestroyed()) return { ok: false };
     activeTaskbarBusy = Boolean(payload?.busy);
     if (payload?.error) {
