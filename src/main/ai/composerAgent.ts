@@ -1,5 +1,6 @@
 import type { LanguageProfile } from "./prompts";
 import type { TaskRouteMode } from "./router";
+import { SKILLS_CATALOG } from "../../shared/catalog/skillsCatalog";
 import { getMachineHwid } from "../license/hwid";
 
 export interface ChatMessage {
@@ -31,6 +32,7 @@ export interface RunComposerAgentParams {
   images?: AgentImageAttachment[];
   language?: LanguageProfile;
   route?: TaskRouteMode;
+  skillId?: string;
   onStep?: (step: string) => void;
   onChunk?: (chunk: string) => void;
   signal?: AbortSignal;
@@ -201,7 +203,7 @@ export function parseFileChangesFromReply(reply: string): ParsedFileChange[] {
 }
 
 export async function runComposerAgent(params: RunComposerAgentParams): Promise<{ reply: string; changes: ParsedFileChange[] }> {
-  const { licenseKey, messages, images, route, onStep, onChunk, signal } = params;
+  const { licenseKey, messages, images, route, skillId, onStep, onChunk, signal } = params;
 
   const emitStep = (s: string): void => { try { onStep?.(s); } catch {} };
   const emitChunk = (c: string): void => { try { onChunk?.(c); } catch {} };
@@ -215,7 +217,10 @@ export async function runComposerAgent(params: RunComposerAgentParams): Promise<
 
   const hwid = getMachineHwid();
 
-  const enriched: ChatMessage[] = [...messages];
+  const selectedSkill = skillId ? SKILLS_CATALOG.find((s) => s.id === skillId) : undefined;
+  const enriched: ChatMessage[] = selectedSkill
+    ? [{ role: "system", content: selectedSkill.systemAppend }, ...messages]
+    : [...messages];
   if (images && images.length > 0) {
     const last = enriched[enriched.length - 1];
     const parts: ContentPart[] = [];
