@@ -86,3 +86,11 @@
   border-right: 1px solid var(--studio-border) !important;
   color: var(--studio-gutter-fg) !important;
 }
+
+/* Reduced Motion toggle for lower-end hardware */
+.reduce-motion *, .reduce-motion *::before, .reduce-motion *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
