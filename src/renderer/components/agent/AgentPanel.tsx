@@ -398,8 +398,8 @@ export const AgentPanel: React.FC<AgentPanelProps> = ({
     LANGUAGE_OPTIONS.find((opt) => opt.value === selectedStack) || LANGUAGE_OPTIONS[0];
 
   return (
-    <aside className="w-[410px] max-w-[45vw] h-full bg-[#111113] border-l border-white/[0.07] flex flex-col shrink-0">
-      <div className="h-10 px-3 border-b border-white/[0.07] flex items-center justify-between gap-2 shrink-0">
+    <aside className="w-[410px] max-w-[45vw] h-full bg-studio-surface border-l border-studio-hairline flex flex-col shrink-0">
+      <div className="h-10 px-3 border-b border-studio-hairline flex items-center justify-between gap-2 shrink-0">
         <div className="flex items-center gap-2 min-w-0">
           <img
             src="./zydive_logo.png"
@@ -414,14 +414,14 @@ export const AgentPanel: React.FC<AgentPanelProps> = ({
             type="button"
             onClick={() => setLangMenuOpen((prev) => !prev)}
             aria-expanded={langMenuOpen}
-            className="flex items-center gap-1.5 bg-[#111113] hover:bg-zinc-800 text-zinc-100 border border-white/[0.07] rounded-lg px-2.5 py-1 text-[11px] font-medium transition cursor-pointer focus:outline-none"
+            className="flex items-center gap-1.5 bg-studio-surface hover:bg-studio-elevated text-zinc-100 border border-studio-hairline rounded-lg px-2.5 py-1 text-[11px] font-medium transition cursor-pointer focus:outline-none"
           >
             <span className="truncate max-w-[150px]">{activeLanguageOption.label}</span>
             <ChevronDown className="w-3 h-3 text-zinc-400 shrink-0" />
           </button>
 
           {langMenuOpen && (
-            <div className="absolute right-0 mt-1.5 w-52 bg-[#111113] border border-white/[0.07] rounded-xl shadow-2xl py-1 z-50">
+            <div className="absolute right-0 mt-1.5 w-52 bg-studio-surface border border-studio-hairline rounded-xl shadow-panel py-1 z-50">
               {LANGUAGE_OPTIONS.map((item) => {
                 const isSelected = item.value === selectedStack;
                 return (
@@ -477,8 +477,8 @@ export const AgentPanel: React.FC<AgentPanelProps> = ({
                 key={msg.id}
                 className={`rounded-2xl p-3 text-xs leading-relaxed ${
                   msg.role === "user"
-                    ? "bg-zinc-900 border border-zinc-700/70 text-white w-full"
-                    : "bg-zinc-950 border border-white/[0.07] text-zinc-200 w-full"
+                    ? "bg-studio-elevated border border-studio-hairline text-white w-full"
+                    : "bg-studio-bg border border-studio-hairline text-zinc-200 w-full"
                 }`}
               >
                 <div className="flex items-center justify-between text-[10px] text-zinc-500 mb-1">
@@ -502,7 +502,7 @@ export const AgentPanel: React.FC<AgentPanelProps> = ({
                 <div className="whitespace-pre-wrap break-words font-sans">{msg.content}</div>
 
                 {codeBlocks.length > 0 && workspaceRoot && (
-                  <div className="mt-2.5 pt-2 border-t border-white/[0.07]/70 flex flex-wrap gap-1.5">
+                  <div className="mt-2.5 pt-2 border-t border-studio-hairline flex flex-wrap gap-1.5">
                     {codeBlocks.map((blk, idx) => {
                       const key = `${msg.id}-${idx}`;
                       const done = Boolean(appliedKeys[key]);
@@ -511,7 +511,7 @@ export const AgentPanel: React.FC<AgentPanelProps> = ({
                           key={key}
                           type="button"
                           onClick={() => void handleApplySingleBlock(msg.id, idx, blk)}
-                          className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-white/[0.07] text-[11px] text-zinc-200 transition"
+                          className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-studio-bg hover:bg-studio-elevated border border-studio-hairline text-[11px] text-zinc-200 transition"
                         >
                           {done ? (
                             <Check className="w-3 h-3 text-zinc-100" />
@@ -530,13 +530,13 @@ export const AgentPanel: React.FC<AgentPanelProps> = ({
                 )}
 
                 {msg.generatedFiles && msg.generatedFiles.length > 0 && (
-                  <div className="mt-2 pt-2 border-t border-white/[0.07]/70 flex flex-wrap gap-1">
+                  <div className="mt-2 pt-2 border-t border-studio-hairline flex flex-wrap gap-1">
                     {msg.generatedFiles.map((f) => (
                       <button
                         key={f}
                         type="button"
                         onClick={() => useStudioStore.getState().setEditorViewMode("diff")}
-                        className="px-2 py-0.5 rounded bg-zinc-900 border border-white/[0.07] text-[10px] font-mono text-zinc-200 hover:bg-zinc-800"
+                        className="px-2 py-0.5 rounded bg-studio-bg border border-studio-hairline text-[10px] font-mono text-zinc-200 hover:bg-studio-elevated"
                       >
                         Diff: {f}
                       </button>
@@ -549,7 +549,7 @@ export const AgentPanel: React.FC<AgentPanelProps> = ({
         )}
 
         {isGenerating && (
-          <div className="rounded-2xl p-3 bg-zinc-950 border border-white/[0.07] text-xs text-zinc-200 space-y-1.5">
+          <div className="rounded-2xl p-3 bg-studio-bg border border-studio-hairline text-xs text-zinc-200 space-y-1.5">
             <div className="text-[11px] text-zinc-400">{agentStep || t("verifying")}</div>
             {streamingText && (
               <div className="whitespace-pre-wrap break-words font-mono text-[11px] text-zinc-300 max-h-60 overflow-y-auto">
@@ -561,9 +561,9 @@ export const AgentPanel: React.FC<AgentPanelProps> = ({
         <div ref={messagesEndRef} />
       </div>
 
-      <div className="relative p-3 border-t border-white/[0.07] bg-zinc-950/60 shrink-0">
+      <div className="relative p-3 border-t border-studio-hairline bg-studio-bg/60 shrink-0">
         {mentionSuggestions.length > 0 && (
-          <div className="absolute bottom-full left-3 right-3 mb-1.5 bg-[#111113] border border-white/[0.07] rounded-xl shadow-2xl max-h-40 overflow-y-auto z-20 p-1">
+          <div className="absolute bottom-full left-3 right-3 mb-1.5 bg-studio-surface border border-studio-hairline rounded-xl shadow-panel max-h-40 overflow-y-auto z-20 p-1">
             {mentionSuggestions.map((filePath) => (
               <button
                 key={filePath}
@@ -578,7 +578,7 @@ export const AgentPanel: React.FC<AgentPanelProps> = ({
         )}
 
         {selectedPreviewElement && (
-            <div className="mb-2 inline-flex items-center gap-2 px-2.5 py-1 rounded-md bg-violet-600/20 border border-violet-500/40 text-xs text-violet-200">
+            <div className="mb-2 inline-flex items-center gap-2 px-2.5 py-1 rounded-md bg-studio-accentSoft border border-studio-accent/40 text-xs text-indigo-200">
               <span>Selected: &lt;{selectedPreviewElement.tag}&gt; "{selectedPreviewElement.text || selectedPreviewElement.selectorPath}"</span>
               <button
                 type="button"
@@ -611,7 +611,7 @@ export const AgentPanel: React.FC<AgentPanelProps> = ({
           </div>
         )}
 
-        <div className="rounded-2xl bg-[#111113] border border-white/[0.07] focus-within:border-zinc-600 transition p-2.5">
+        <div className="rounded-2xl bg-studio-surface border border-studio-hairline focus-within:border-studio-accent/60 transition p-2.5">
           <textarea
             ref={textareaRef}
             rows={3}
@@ -628,9 +628,9 @@ export const AgentPanel: React.FC<AgentPanelProps> = ({
             className="w-full bg-transparent text-xs text-white placeholder:text-zinc-500 resize-none focus:outline-none"
           />
 
-          <div className="flex items-center justify-between pt-2 mt-1 border-t border-white/[0.07]/70 gap-2">
+          <div className="flex items-center justify-between pt-2 mt-1 border-t border-studio-hairline gap-2">
             <div className="flex items-center gap-1">
-              <div className="inline-flex rounded-lg bg-zinc-950 border border-white/[0.07] p-0.5 text-[11px]">
+              <div className="inline-flex rounded-lg bg-studio-bg border border-studio-hairline p-0.5 text-[11px]">
                 <button
                   type="button"
                   onClick={() => setAgentMode("build")}

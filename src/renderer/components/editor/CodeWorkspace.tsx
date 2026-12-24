@@ -156,7 +156,7 @@ const __zydiveWrapPreview = (raw: string): string => {
                     e.stopPropagation();
                     closeTab(tab.relativePath);
                   }}
-                  className="opacity-60 hover:opacity-100 hover:text-red-400"
+                  className="opacity-60 hover:opacity-100 hover:text-studio-danger"
                 >
                   <X className="w-3 h-3" />
                 </button>
@@ -171,7 +171,7 @@ const __zydiveWrapPreview = (raw: string): string => {
               type="button"
               onClick={handleSaveCurrentFile}
               title="Save file"
-              className="flex items-center gap-1 px-2 py-1 rounded-lg bg-studio-elevated hover:bg-zinc-800 border border-studio-border text-[11px] text-zinc-200 mr-1 transition"
+              className="flex items-center gap-1 px-2 py-1 rounded-lg bg-studio-elevated hover:bg-studio-surface border border-studio-hairline text-[11px] text-zinc-200 mr-1 transition"
             >
               <Save className="w-3 h-3 text-indigo-400" />
               <span>Save</span>

@@ -313,7 +313,7 @@ export const SettingsModal: React.FC = () => {
                         aiRouteMode: e.target.value as StudioSettings["aiRouteMode"],
                       })
                     }
-                    className="w-full rounded-xl bg-studio-bg border border-studio-border px-3 py-2 text-xs text-white focus:outline-none focus:border-zinc-500"
+                    className="w-full rounded-xl bg-studio-bg border border-studio-border px-3 py-2 text-xs text-white focus:outline-none focus:border-studio-accent/60"
                   >
                     <option value="auto" className="bg-zinc-900 text-zinc-100">
                       zYDive Core Auto (Recommended)
@@ -605,7 +605,7 @@ export const SettingsModal: React.FC = () => {
                     type="button"
                     disabled={checkingUpdate}
                     onClick={handleCheckUpdate}
-                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-studio-elevated hover:bg-zinc-800 border border-studio-border text-zinc-200 transition"
+                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-studio-elevated hover:bg-studio-surface border border-studio-hairline text-zinc-200 transition"
                   >
                     <RefreshCw className={`w-3.5 h-3.5 ${checkingUpdate ? "animate-spin" : ""}`} />
                     <span>Check Updates</span>
@@ -618,7 +618,7 @@ export const SettingsModal: React.FC = () => {
                     setSettingsOpen(false);
                     logoutLicense();
                   }}
-                  className="flex items-center gap-2 px-4 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-zinc-200 font-medium transition"
+                  className="flex items-center gap-2 px-4 py-2 rounded-xl bg-studio-bg hover:bg-studio-elevated border border-studio-hairline text-zinc-200 font-medium transition"
                 >
                   <LogOut className="w-3.5 h-3.5" />
                   <span>Deactivate / Switch License Key</span>
