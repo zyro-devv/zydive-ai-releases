@@ -2,6 +2,8 @@ import fs from "fs";
 import path from "path";
 import zlib from "zlib";
 import { FileNode } from "./fileSystem";
+import { spawn } from "child_process";
+import { app } from "electron";
 
 // === Security: path validation ===
 // Blocklist of system-critical directories where we must never create/modify files.
@@ -488,4 +490,109 @@ export function createWebStarterProject(
   fs.writeFileSync(indexPath, chosen.html, "utf8");
   ensureProjectRulesFile(targetFolder, "web");
   return { ok: true, folder: targetFolder, entryFile: "index.html", html: chosen.html };
+}
+
+
+// === 6A: ripgrep workspace search ===
+
+export interface WorkspaceSearchHit {
+  file: string;
+  line: number;
+  text: string;
+}
+
+export interface WorkspaceSearchResult {
+  ok: boolean;
+  code?: "RG_NOT_FOUND" | "RG_TIMEOUT" | "RG_ERROR" | "ABORTED";
+  error?: string;
+  hits?: WorkspaceSearchHit[];
+  truncated?: boolean;
+}
+
+function resolveRgBinary(): string | null {
+  const candidates: string[] = [];
+  const plat = process.platform;
+  const arch = process.arch;
+  const binName = plat === "win32" ? "rg.exe" : "rg";
+  if (app.isPackaged) {
+    candidates.push(path.join(process.resourcesPath, "app.asar.unpacked", "node_modules", "@vscode", "ripgrep-" + plat + "-" + arch, "bin", binName));
+    candidates.push(path.join(process.resourcesPath, "app.asar.unpacked", "node_modules", "@vscode", "ripgrep", "bin", binName));
+  }
+  candidates.push(path.join(process.cwd(), "node_modules", "@vscode", "ripgrep-" + plat + "-" + arch, "bin", binName));
+  candidates.push(path.join(process.cwd(), "node_modules", "@vscode", "ripgrep", "bin", binName));
+  for (const c of candidates) {
+    if (fs.existsSync(c)) return c;
+  }
+  return null;
+}
+
+export async function searchInWorkspace(
+  rootDir: string,
+  query: string,
+  opts?: { glob?: string; maxResults?: number; signal?: AbortSignal }
+): Promise<WorkspaceSearchResult> {
+  try {
+    assertSafeAbsolutePath(rootDir, "workspaceRoot");
+  } catch (err) {
+    return { ok: false, code: "RG_ERROR", error: err instanceof Error ? err.message : String(err) };
+  }
+  const q = String(query || "").trim();
+  if (!q) return { ok: false, code: "RG_ERROR", error: "query is empty" };
+  const maxResults = Math.min(Math.max(1, opts?.maxResults ?? 50), 200);
+  const rgBin = resolveRgBinary();
+  if (!rgBin) return { ok: false, code: "RG_NOT_FOUND", error: "ripgrep binary not found. Install @vscode/ripgrep-" + process.platform + "-" + process.arch + "." };
+  const args: string[] = ["--json", "--max-count", String(maxResults)];
+  if (opts?.glob) args.push("--glob", opts.glob);
+  args.push(q, ".");
+  return new Promise<WorkspaceSearchResult>((resolve) => {
+    let settled = false;
+    const finish = (r: WorkspaceSearchResult) => { if (!settled) { settled = true; resolve(r); } };
+    let child: ReturnType<typeof spawn>;
+    try { child = spawn(rgBin, args, { cwd: rootDir, windowsHide: true }); }
+    catch (err) { finish({ ok: false, code: "RG_NOT_FOUND", error: err instanceof Error ? err.message : String(err) }); return; }
+    const hits: WorkspaceSearchHit[] = [];
+    let stderr = "";
+    let truncated = false;
+    const timer = setTimeout(() => {
+      try { child.kill(); } catch { /* ignore */ }
+      finish({ ok: false, code: "RG_TIMEOUT", error: "ripgrep timed out after 30s" });
+    }, 30000);
+    if (opts?.signal) {
+      if (opts.signal.aborted) {
+        clearTimeout(timer);
+        try { child.kill(); } catch { /* ignore */ }
+        finish({ ok: false, code: "ABORTED", error: "aborted" });
+        return;
+      }
+      opts.signal.addEventListener("abort", () => {
+        clearTimeout(timer);
+        try { child.kill(); } catch { /* ignore */ }
+        finish({ ok: false, code: "ABORTED", error: "aborted" });
+      });
+    }
+    let buf = "";
+    child.stdout?.on("data", (chunk: Buffer) => {
+      buf += chunk.toString("utf8");
+      let idx: number;
+      while ((idx = buf.indexOf("\n")) >= 0) {
+        const line = buf.slice(0, idx).trim();
+        buf = buf.slice(idx + 1);
+        if (!line) continue;
+        try {
+          const obj = JSON.parse(line) as { type?: string; data?: { path?: { text?: string }; line_number?: number; lines?: { text?: string } } };
+          if (obj.type === "match" && obj.data?.path?.text != null) {
+            if (hits.length >= maxResults) { truncated = true; continue; }
+            hits.push({ file: obj.data.path.text.replace(/\\\\/g, "/"), line: obj.data.line_number ?? 0, text: (obj.data.lines?.text ?? "").trim().slice(0, 500) });
+          }
+        } catch { /* ignore malformed JSON line */ }
+      }
+    });
+    child.stderr?.on("data", (chunk: Buffer) => { stderr += chunk.toString("utf8"); });
+    child.on("error", (err) => { clearTimeout(timer); finish({ ok: false, code: "RG_NOT_FOUND", error: err.message || "Failed to spawn ripgrep" }); });
+    child.on("close", (code) => {
+      clearTimeout(timer);
+      if (code === 0 || code === 1) { finish({ ok: true, hits, truncated }); }
+      else { finish({ ok: false, code: "RG_ERROR", error: stderr.trim() || ("ripgrep exited with code " + code) }); }
+    });
+  });
 }
