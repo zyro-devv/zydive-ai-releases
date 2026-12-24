@@ -2,6 +2,16 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  /* Linear-style design tokens — single source of truth for non-Tailwind CSS */
+  --studio-bg: #09090b;
+  --studio-surface: #111114;
+  --studio-border: #27272a;
+  --studio-muted: #71717a;
+  --studio-gutter-fg: #52525b;
+  --studio-accent: #6366f1;
+}
+
 @layer base {
   * {
     box-sizing: border-box;
@@ -63,16 +73,16 @@
   color: #ffffff;
 }
 
-/* CodeMirror theme — kept hardcoded for now; 4C may migrate to CSS vars */
+/* CodeMirror theme — colors wired to :root tokens (4D) */
 .cm-editor {
   height: 100% !important;
   font-family: "JetBrains Mono", "Fira Code", Consolas, monospace !important;
   font-size: 13px !important;
-  background-color: #09090b !important;
+  background-color: var(--studio-bg) !important;
 }
 
 .cm-gutters {
-  background-color: #09090b !important;
-  border-right: 1px solid #1f1f23 !important;
-  color: #52525b !important;
+  background-color: var(--studio-bg) !important;
+  border-right: 1px solid var(--studio-border) !important;
+  color: var(--studio-gutter-fg) !important;
 }

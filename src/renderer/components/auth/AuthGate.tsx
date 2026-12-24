@@ -110,11 +110,11 @@ export const AuthGate: React.FC = () => {
 
         <div className="grid grid-cols-2 gap-1.5 bg-studio-bg p-1 rounded-xl border border-studio-border mb-5">
           <button type="button" onClick={() => { setMode("signin"); setErrorMsg(""); }}
-            className={`flex items-center justify-center gap-1.5 py-2 rounded-lg text-xs font-medium transition ${mode === "signin" ? "bg-studio-elevated text-white border border-zinc-700/70 shadow-sm" : "text-zinc-400 hover:text-zinc-200"}`}>
+            className={`flex items-center justify-center gap-1.5 py-2 rounded-lg text-xs font-medium transition ${mode === "signin" ? "bg-studio-elevated text-white border border-studio-hairline shadow-sm" : "text-zinc-400 hover:text-zinc-200"}`}>
             <KeyRound className="w-3.5 h-3.5" />{t("signInTab")}
           </button>
           <button type="button" onClick={() => { setMode("order"); setErrorMsg(""); }}
-            className={`flex items-center justify-center gap-1.5 py-2 rounded-lg text-xs font-medium transition ${mode === "order" ? "bg-studio-elevated text-white border border-zinc-700/70 shadow-sm" : "text-zinc-400 hover:text-zinc-200"}`}>
+            className={`flex items-center justify-center gap-1.5 py-2 rounded-lg text-xs font-medium transition ${mode === "order" ? "bg-studio-elevated text-white border border-studio-hairline shadow-sm" : "text-zinc-400 hover:text-zinc-200"}`}>
             <ShoppingBag className="w-3.5 h-3.5" />{t("getLicenseTab")}
           </button>
         </div>
@@ -135,7 +135,7 @@ export const AuthGate: React.FC = () => {
             <div>
               <label className="block text-xs text-zinc-400 mb-1.5">License Key</label>
               <input type="text" value={licenseKey} onChange={(e) => setLicenseKey(e.target.value)} placeholder={t("licensePlaceholder")}
-                className="w-full rounded-xl bg-studio-bg border border-studio-border px-3.5 py-2.5 text-sm font-mono text-white placeholder:text-zinc-600 focus:outline-none focus:border-zinc-400 transition" />
+                className="w-full rounded-xl bg-studio-bg border border-studio-border px-3.5 py-2.5 text-sm font-mono text-white placeholder:text-zinc-600 focus:outline-none focus:border-studio-accent/60 transition" />
             </div>
             <button type="submit" disabled={loading}
               className="w-full rounded-xl bg-zinc-100 hover:bg-gradient-to-r from-[#7C3AED] to-[#6366F1] text-zinc-950 font-semibold disabled:opacity-50 py-2.5 text-sm font-semibold transition">
@@ -160,18 +160,18 @@ export const AuthGate: React.FC = () => {
               <div>
                 <label className="block text-xs text-zinc-400 mb-1">{t("buyerName")}</label>
                 <input type="text" required value={buyerName} onChange={(e) => setBuyerName(e.target.value)}
-                  className="w-full rounded-xl bg-studio-bg border border-studio-border px-3 py-2 text-xs text-white focus:outline-none focus:border-zinc-400" />
+                  className="w-full rounded-xl bg-studio-bg border border-studio-border px-3 py-2 text-xs text-white focus:outline-none focus:border-studio-accent/60" />
               </div>
               <div>
                 <label className="block text-xs text-zinc-400 mb-1">{t("buyerContact")}</label>
                 <input type="text" required value={contact} onChange={(e) => setContact(e.target.value)}
-                  className="w-full rounded-xl bg-studio-bg border border-studio-border px-3 py-2 text-xs text-white focus:outline-none focus:border-zinc-400" />
+                  className="w-full rounded-xl bg-studio-bg border border-studio-border px-3 py-2 text-xs text-white focus:outline-none focus:border-studio-accent/60" />
               </div>
               <div className="grid grid-cols-2 gap-2.5">
                 <div>
                   <label className="block text-xs text-zinc-400 mb-1">Plan</label>
                   <select value={plan} onChange={(e) => setPlan(e.target.value)}
-                    className="w-full rounded-xl bg-studio-bg border border-studio-border px-2.5 py-2 text-xs text-white focus:outline-none focus:border-zinc-400">
+                    className="w-full rounded-xl bg-studio-bg border border-studio-border px-2.5 py-2 text-xs text-white focus:outline-none focus:border-studio-accent/60">
                     <option value="Basic 30 Days">Basic (30d)</option>
                     <option value="PRO 30 Days">Pro (30d)</option>
                     <option value="LIFETIME">Lifetime</option>
@@ -180,7 +180,7 @@ export const AuthGate: React.FC = () => {
                 <div>
                   <label className="block text-xs text-zinc-400 mb-1">{t("paymentMethod")}</label>
                   <select value={paymentMethod} onChange={(e) => setPaymentMethod(e.target.value)}
-                    className="w-full rounded-xl bg-studio-bg border border-studio-border px-2.5 py-2 text-xs text-white focus:outline-none focus:border-zinc-400">
+                    className="w-full rounded-xl bg-studio-bg border border-studio-border px-2.5 py-2 text-xs text-white focus:outline-none focus:border-studio-accent/60">
                     <option value="Card / Bank Transfer">Card / Bank Transfer</option>
                     <option value="CS2 Skins / Discord Nitro">CS2 Skins / Discord Nitro</option>
                   </select>

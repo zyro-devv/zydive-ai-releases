@@ -1,0 +1,27 @@
+# Normalize line endings to LF for source files (avoid LF<->CRLF churn on Windows)
+*.tsx text eol=lf
+*.ts text eol=lf
+*.js text eol=lf
+*.mjs text eol=lf
+*.cjs text eol=lf
+*.css text eol=lf
+*.json text eol=lf
+*.html text eol=lf
+*.md text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+
+# Binary files — do not normalize
+*.png binary
+*.ico binary
+*.icns binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.eot binary
+
+# Keep existing files as-is on checkout (no renormalize on commit unless explicitly asked)
+# To normalize all files: git add --renormalize . && git commit -m "chore: normalize line endings"
