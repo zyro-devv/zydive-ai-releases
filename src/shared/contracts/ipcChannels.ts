@@ -53,6 +53,13 @@ export const IPC = {
     check: "updater:check",
     available: "update:available",
   },
+  mcp: {
+    getStatuses: "mcp:get-statuses",
+    getAllTools: "mcp:get-all-tools",
+    callTool: "mcp:call-tool",
+    reloadAll: "mcp:reload-all",
+    setupRobloxStudio: "mcp:setup-roblox-studio",
+  },
 } as const;
 
 export type IpcInvokeChannel =
@@ -87,7 +94,12 @@ export type IpcInvokeChannel =
   | typeof IPC.terminal.getOutput
   | typeof IPC.clipboard.read
   | typeof IPC.clipboard.write
-  | typeof IPC.updater.check;
+  | typeof IPC.updater.check
+  | typeof IPC.mcp.getStatuses
+  | typeof IPC.mcp.getAllTools
+  | typeof IPC.mcp.callTool
+  | typeof IPC.mcp.reloadAll
+  | typeof IPC.mcp.setupRobloxStudio;
 
 export type IpcEventChannel =
   | typeof IPC.agent.step

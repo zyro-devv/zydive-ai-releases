@@ -54,6 +54,13 @@ const IPC = {
     check: "updater:check",
     available: "update:available",
   },
+  mcp: {
+    getStatuses: "mcp:get-statuses",
+    getAllTools: "mcp:get-all-tools",
+    callTool: "mcp:call-tool",
+    reloadAll: "mcp:reload-all",
+    setupRobloxStudio: "mcp:setup-roblox-studio",
+  },
 } as const;
 
 import { contextBridge, ipcRenderer } from "electron";
@@ -179,6 +186,14 @@ contextBridge.exposeInMainWorld("zydive", {
     }) => ipcRenderer.invoke(IPC.bridge.enqueue, params),
     results: () => ipcRenderer.invoke(IPC.bridge.results),
     clearResults: () => ipcRenderer.invoke(IPC.bridge.clearResults),
+  },
+  mcp: {
+    getStatuses: () => ipcRenderer.invoke(IPC.mcp.getStatuses),
+    getAllTools: () => ipcRenderer.invoke(IPC.mcp.getAllTools),
+    callTool: (params: { qualifiedName: string; args?: Record<string, unknown> }) =>
+      ipcRenderer.invoke(IPC.mcp.callTool, params),
+    reloadAll: () => ipcRenderer.invoke(IPC.mcp.reloadAll),
+    setupRobloxStudio: () => ipcRenderer.invoke(IPC.mcp.setupRobloxStudio),
   },
   onUpdateAvailable: (cb: (info: { version: string; url: string }) => void) => {
     const listener = (_e: unknown, info: { version: string; url: string }) => cb(info);

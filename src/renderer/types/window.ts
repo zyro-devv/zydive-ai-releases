@@ -9,6 +9,30 @@ export interface ParsedFileChange { relativePath: string; content: string; actio
 export interface ChatHistoryItem { role: "user" | "assistant"; content: string; }
 export interface AgentImageAttachment { name: string; mimeType: string; dataUrl: string; }
 
+export interface McpServerStatus {
+  name: string;
+  command: string;
+  connected: boolean;
+  toolsCount: number;
+  error?: string;
+}
+
+export interface McpToolInfo {
+  qualifiedName: string;
+  serverName: string;
+  toolName: string;
+  description: string;
+  inputSchema?: Record<string, unknown>;
+}
+
+export interface StudioOneClickResult {
+  ok: boolean;
+  pluginPath: string;
+  connected: boolean;
+  port: number;
+  message: string;
+}
+
 export interface IpcError {
   layer: string; requestId: string; rootCause: string; recovery: string; message?: string;
 }
@@ -58,6 +82,13 @@ export interface ZydiveBridge {
     enqueue: (params: { target?: "roblox" | "unity" | "fivem"; action: string; payload?: Record<string, unknown> }) => Promise<IpcResult<{ id: string; requestId: string; target: string; action: string; createdAt: number }>>;
     results: () => Promise<IpcResult<{ results: unknown[] }>>;
     clearResults: () => Promise<IpcResult<{ cleared: boolean }>>;
+  };
+  mcp: {
+    getStatuses: () => Promise<IpcResult<{ statuses: McpServerStatus[] }>>;
+    getAllTools: () => Promise<IpcResult<{ tools: McpToolInfo[] }>>;
+    callTool: (params: { qualifiedName: string; args?: Record<string, unknown> }) => Promise<IpcResult<{ result: string }>>;
+    reloadAll: () => Promise<IpcResult<{ statuses: McpServerStatus[] }>>;
+    setupRobloxStudio: () => Promise<IpcResult<StudioOneClickResult>>;
   };
 }
 

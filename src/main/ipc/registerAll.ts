@@ -7,6 +7,7 @@ import { registerAgentIpc } from "./agentIpc";
 import { registerTerminalIpc } from "./terminalIpc";
 import { registerClipboardIpc } from "./clipboardIpc";
 import { registerUpdaterIpc } from "./updaterIpc";
+import { registerMcpIpc } from "./mcpIpc";
 
 export function registerAllIpc(): void {
   registerStudioIpc();
@@ -18,4 +19,5 @@ export function registerAllIpc(): void {
   registerTerminalIpc();
   registerClipboardIpc();
   registerUpdaterIpc();
+  registerMcpIpc();
 }

@@ -3,11 +3,6 @@ import React, { useEffect, useState } from "react";
 import { Bug, Check, Copy, Plug, RefreshCw } from "lucide-react";
 import { useStudioStore } from "../../store/useStudioStore";
 
-interface BridgeApi {
-  getBridgeStatus?: () => Promise<{ running?: boolean; connected?: boolean; port?: number }>;
-  setupRobloxStudio?: () => Promise<{ ok?: boolean; connected?: boolean; message?: string }>;
-  getMcpStatus?: () => Promise<{ servers?: Array<{ connected: boolean }>; tools?: unknown[] }>;
-}
 
 export const StatusBar: React.FC = () => {
   const {
@@ -21,7 +16,7 @@ export const StatusBar: React.FC = () => {
     setSettingsOpen,
   } = useStudioStore();
   const [copiedHwid, setCopiedHwid] = useState(false);
-  const [mcpInfo, setMcpInfo] = useState<{ servers: number; tools: number }>({ servers: 0, tools: 5 });
+  const [mcpInfo, setMcpInfo] = useState<{ servers: number; tools: number }>({ servers: 0, tools: 0 });
   const [studioConnected, setStudioConnected] = useState(false);
   const [reconnecting, setReconnecting] = useState(false);
 
@@ -29,20 +24,17 @@ export const StatusBar: React.FC = () => {
     let active = true;
     const pollHeartbeat = async () => {
       try {
-        const api = (window as unknown as { zydive?: BridgeApi }).zydive;
-        if (api?.getBridgeStatus) {
-          const st = await api.getBridgeStatus();
-          if (active && st) {
-            setStudioConnected(Boolean(st.connected));
-          }
+        const st = await window.zydive.bridge.status();
+        if (active && st?.ok) {
+          setStudioConnected(Boolean(st.data.connected));
         }
-        if (api?.getMcpStatus) {
-          const res = await api.getMcpStatus();
-          if (active && res) {
-            const connectedCount = Array.isArray(res.servers) ? res.servers.filter((s) => s.connected).length : 0;
-            const toolsCount = Array.isArray(res.tools) ? res.tools.length : 5;
-            setMcpInfo({ servers: connectedCount, tools: toolsCount });
-          }
+        const res = await window.zydive.mcp.getStatuses();
+        if (active && res?.ok) {
+          const statuses = Array.isArray(res.data.statuses) ? res.data.statuses : [];
+          const connectedCount = statuses.filter((s: { connected?: boolean }) => s.connected).length;
+          const toolsRes = await window.zydive.mcp.getAllTools();
+          const toolsCount = toolsRes?.ok && Array.isArray(toolsRes.data.tools) ? toolsRes.data.tools.length : 0;
+          setMcpInfo({ servers: connectedCount, tools: toolsCount });
         }
       } catch {
         // ignore heartbeat poll error
@@ -57,13 +49,12 @@ export const StatusBar: React.FC = () => {
   }, []);
 
   const handleReconnectStudio = async () => {
-    const api = (window as unknown as { zydive?: BridgeApi }).zydive;
-    if (!api?.setupRobloxStudio || reconnecting) return;
+    if (reconnecting) return;
     setReconnecting(true);
     try {
-      const res = await api.setupRobloxStudio();
-      if (res) {
-        setStudioConnected(Boolean(res.connected));
+      const res = await window.zydive.mcp.setupRobloxStudio();
+      if (res?.ok) {
+        setStudioConnected(Boolean(res.data.connected));
       }
     } finally {
       setReconnecting(false);
