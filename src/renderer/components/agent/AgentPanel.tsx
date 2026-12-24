@@ -107,6 +107,8 @@ export const AgentPanel: React.FC<AgentPanelProps> = ({
     refreshTreeAndCheckpoints,
     openFileTab,
     setPendingDiffs,
+    usageInfo,
+    setUsageCount,
     settings,
     t,
   } = useStudioStore();
@@ -344,8 +346,6 @@ export const AgentPanel: React.FC<AgentPanelProps> = ({
 
     setAgentRunning(false, "");
     if (res.ok) {
-      const usageInfo = "0 / 500";
-      const setUsageCount = (_c: number, _l: number) => {};
       const parts = (usageInfo || "0 / 500").split("/");
       const cur = parseInt(parts[0] || "0", 10) || 0;
       const lim = parseInt(parts[1] || "500", 10) || 500;
