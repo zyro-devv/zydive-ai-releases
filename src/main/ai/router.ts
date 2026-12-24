@@ -39,3 +39,17 @@ export function buildMultimodalUserContent(
     })),
   ];
 }
+// === zYDive AI - model mapping per route ===
+// fast   -> cheaper/faster model for short prompts
+// code   -> strong coding model (default)
+// reason -> same as code for now (reasoning model can be plugged here later)
+
+export const MODEL_BY_ROUTE: Record<TaskRouteMode, string> = {
+  fast: "anthropic/claude-3.5-haiku",
+  code: "anthropic/claude-3.5-sonnet",
+  reason: "anthropic/claude-3.5-sonnet",
+};
+
+export function selectModelForRoute(route: TaskRouteMode): string {
+  return MODEL_BY_ROUTE[route] || MODEL_BY_ROUTE.code;
+}
