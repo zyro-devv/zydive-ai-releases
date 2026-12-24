@@ -10,6 +10,8 @@ import { IntegratedTerminal } from "./components/terminal/IntegratedTerminal";
 import { WhatsNewModal, IssueReportModal, CommandPalette } from "./components/modals/StudioModals";
 import { SettingsModal } from "./components/settings/SettingsModal";
 import { IntroOverlay, hasSeenIntro } from "./components/IntroOverlay";
+import { ToastViewport } from "./components/NotificationsLayer";
+import { playSoundCue } from "./audio/soundSynth";
 import { useStudioStore } from "./store/useStudioStore";
 
 let lastCrashSentAt = 0;
@@ -119,6 +121,12 @@ const StudioShell: React.FC = () => {
   const setWorkspace = useStudioStore((s) => s.setWorkspace);
   const setUpdateBanner = useStudioStore((s) => s.setUpdateBanner);
 
+  useEffect(() => {
+    try {
+      const muted = localStorage.getItem("zydive:muted") === "1";
+      playSoundCue("startup", { muted, volume: 0.35 });
+    } catch {}
+  }, []);
   useEffect(() => {
     const onError = (ev: ErrorEvent) => {
       sendCrashTelemetry(ev.message || "Window Error", ev.error?.stack || ev.filename || "");
@@ -268,6 +276,7 @@ const StudioShell: React.FC = () => {
         <IssueReportModal />
         <CommandPalette onNewProjectWithStack={handleNewProjectWithStack} />
         <StatusBar />
+      <ToastViewport />
       </div>
     </>
   );

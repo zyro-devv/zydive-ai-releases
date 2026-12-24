@@ -1,4 +1,4 @@
-const APP_VERSION: string = (globalThis as { __APP_VERSION__?: string }).__APP_VERSION__ || "2.1.0";
+const APP_VERSION: string = (globalThis as { __APP_VERSION__?: string }).__APP_VERSION__ || "3.0.0";
 import React, { useEffect, useRef, useState } from "react";
 import {
   FolderOpen,
@@ -13,8 +13,11 @@ import {
   Check,
   ChevronDown,
 } from "lucide-react";
+import { Volume2, VolumeX, Sparkles } from "lucide-react";
 import { useStudioStore } from "../../store/useStudioStore";
 import { LANGUAGES, LangCode } from "../../i18n/locales";
+import { playSoundCue } from "../../audio/soundSynth";
+import { NotificationBellButton } from "../NotificationsLayer";
 
 export const TitleBar: React.FC = () => {
   const {
@@ -34,6 +37,21 @@ export const TitleBar: React.FC = () => {
   } = useStudioStore();
 
   const [langOpen, setLangOpen] = useState(false);
+  const [muted, setMuted] = useState<boolean>(() => {
+    try { return localStorage.getItem("zydive:muted") === "1"; } catch { return false; }
+  });
+  const [reducedMotion, setReducedMotion] = useState<boolean>(() => {
+    try { return localStorage.getItem("zydive:reducedMotion") === "1"; } catch { return false; }
+  });
+  useEffect(() => {
+    try { localStorage.setItem("zydive:muted", muted ? "1" : "0"); } catch {}
+  }, [muted]);
+  useEffect(() => {
+    try {
+      localStorage.setItem("zydive:reducedMotion", reducedMotion ? "1" : "0");
+      document.documentElement.classList.toggle("reduce-motion", reducedMotion);
+    } catch {}
+  }, [reducedMotion]);
   const langRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {

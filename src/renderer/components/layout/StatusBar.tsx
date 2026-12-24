@@ -1,7 +1,8 @@
-﻿const APP_VERSION: string = (globalThis as { __APP_VERSION__?: string }).__APP_VERSION__ || "2.1.0";
+﻿const APP_VERSION: string = (globalThis as { __APP_VERSION__?: string }).__APP_VERSION__ || "3.0.0";
 import React, { useEffect, useState } from "react";
 import { Bug, Check, Copy, Plug, RefreshCw } from "lucide-react";
 import { useStudioStore } from "../../store/useStudioStore";
+import { pushNotification } from "../NotificationsLayer";
 
 type StatusPillVariant = "default" | "accent" | "success" | "danger";
 
@@ -38,6 +39,23 @@ const StatusDot: React.FC<{ tone: "emerald" | "zinc" | "rose" }> = ({ tone }) =>
 );
 
 export const StatusBar: React.FC = () => {
+  const [isOnline, setIsOnline] = useState<boolean>(() => (typeof navigator === "undefined" ? true : navigator.onLine));
+  useEffect(() => {
+    const onOnline = () => {
+      setIsOnline(true);
+      pushNotification({ title: "Connection restored", message: "Back online.", kind: "success" });
+    };
+    const onOffline = () => {
+      setIsOnline(false);
+      pushNotification({ title: "Offline mode", message: "No internet connection detected.", kind: "warn" });
+    };
+    window.addEventListener("online", onOnline);
+    window.addEventListener("offline", onOffline);
+    return () => {
+      window.removeEventListener("online", onOnline);
+      window.removeEventListener("offline", onOffline);
+    };
+  }, []);
   const {
     appVersion,
     lang,
@@ -123,6 +141,11 @@ export const StatusBar: React.FC = () => {
       </div>
 
       <div className="flex items-center gap-2 shrink-0">
+        <StatusPill variant={isOnline ? "success" : "danger"} title={isOnline ? "Online" : "Offline"}>
+          <StatusDot tone={isOnline ? "emerald" : "rose"} />
+          <span>{isOnline ? "Online" : "Offline"}</span>
+        </StatusPill>
+
         <StatusPill title={proxyConnected ? "zydive-proxy connected" : "zydive-proxy disconnected"} className="text-zinc-200">
           <StatusDot tone={proxyConnected ? "emerald" : "zinc"} />
           <span>{usageInfo}</span>
