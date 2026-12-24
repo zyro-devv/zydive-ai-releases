@@ -5,6 +5,7 @@ import { IPC } from "../../shared/contracts/ipcChannels";
 import { okResult, errResult, newRequestId, type IpcResult } from "../../shared/contracts/ipcEnvelopes";
 import { scanDirectoryTree, readWorkspaceFile, writeWorkspaceFile, deleteWorkspaceFile, resolveSafePath, FileNode } from "../workspace/fileSystem";
 import { createCheckpoint, listCheckpoints, type CheckpointMeta } from "../workspace/checkpoints";
+import { runWorkspaceAutoVerify, type AutoVerifyResult } from "../workspace/autoVerify";
 import { createStarterProjectFolder, createProjectZipArchive, ensureProjectRulesFile } from "../workspace/projectTools";
 
 export function registerWorkspaceIpc(): void {
@@ -132,7 +133,7 @@ export function registerWorkspaceIpc(): void {
     }
   });
 
-  ipcMain.handle(IPC.workspace.applyChanges, async (_e, folder: unknown, changes: unknown, label?: unknown, autoBackup?: unknown): Promise<IpcResult<{ tree: FileNode[]; checkpoints: CheckpointMeta[] }>> => {
+  ipcMain.handle(IPC.workspace.applyChanges, async (_e, folder: unknown, changes: unknown, label?: unknown, autoBackup?: unknown): Promise<IpcResult<{ tree: FileNode[]; checkpoints: CheckpointMeta[]; verify?: AutoVerifyResult }>> => {
     const requestId = newRequestId();
     try {
       if (typeof folder !== "string" || !folder) {
@@ -154,7 +155,8 @@ export function registerWorkspaceIpc(): void {
       }
       const tree = scanDirectoryTree(folder);
       const checkpoints = listCheckpoints(folder);
-      return okResult(requestId, { tree, checkpoints });
+      const verify = await runWorkspaceAutoVerify(folder);
+      return okResult(requestId, { tree, checkpoints, verify });
     } catch (err) {
       return errResult(requestId, "APPLY_CHANGES_FAILED", "Check disk permissions and workspace path. Reload the workspace and try again.", err instanceof Error ? err.message : String(err));
     }

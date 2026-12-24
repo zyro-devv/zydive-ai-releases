@@ -4,6 +4,7 @@ import path from "path";
 import { IPC } from "../../shared/contracts/ipcChannels";
 import { okResult, errResult, newRequestId, type IpcResult } from "../../shared/contracts/ipcEnvelopes";
 import { runComposerAgent, type ChatMessage, type AgentImageAttachment, type ParsedFileChange as MainParsedFileChange } from "../ai/composerAgent";
+import { loadProjectMemory } from "../workspace/projectMemory";
 import { selectTaskRoute, selectModelForRoute, type TaskRouteMode } from "../ai/router";
 import { buildSystemPrompt, HARDENED_GAMEDEV_RULES, type LanguageProfile } from "../ai/prompts";
 import { buildProjectContext } from "../workspace/indexer";
@@ -20,6 +21,7 @@ interface AgentRunParams {
   prompt: string;
   history: Array<{ role: "user" | "assistant"; content: string }>;
   workspaceRoot?: string;
+  skillId?: string;
   stack?: string;
   explicitMode?: "auto" | "code" | "reason" | "fast";
   agentMode?: "build" | "plan";
@@ -91,6 +93,7 @@ function buildMessages(params: AgentRunParams): ChatMessage[] {
     : "";
   const systemPrompt = buildSystemPrompt(language, projectContext, false) + "\n\n" + HARDENED_GAMEDEV_RULES;
 
+  const projectMemory = params.workspaceRoot ? loadProjectMemory(params.workspaceRoot) : null;
   const messages: ChatMessage[] = [
     { role: "system", content: systemPrompt },
   ];
@@ -105,6 +108,9 @@ function buildMessages(params: AgentRunParams): ChatMessage[] {
   let userPrompt = String(params.prompt || "").trim();
   if (params.agentMode === "plan") {
     userPrompt = "[PLAN MODE] " + userPrompt;
+  }
+  if (projectMemory?.content) {
+    messages.unshift({ role: "system", content: projectMemory.content });
   }
   messages.push({ role: "user", content: userPrompt });
   return messages;
@@ -162,6 +168,7 @@ export function registerAgentIpc(): void {
       const result = await runComposerAgent({
         licenseKey: licenseResult.key || "",
         messages,
+      skillId: p.skillId,
         images: attachments,
         language: (p.stack as LanguageProfile) || "auto",
         route,
