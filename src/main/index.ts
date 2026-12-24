@@ -8,6 +8,19 @@ const isDev = !app.isPackaged;
 const URL_RE = /^https?:\/\//i;
 
 let mainWindow: BrowserWindow | null = null;
+let activeTaskbarBusy = false;
+
+const gotSingleInstanceLock = app.requestSingleInstanceLock();
+if (!gotSingleInstanceLock) {
+  app.quit();
+} else {
+  app.on("second-instance", () => {
+    if (mainWindow) {
+      if (mainWindow.isMinimized()) mainWindow.restore();
+      mainWindow.focus();
+    }
+  });
+}
 
 function resolveResource(...parts: string[]): string {
   const base = app.isPackaged ? process.resourcesPath : path.join(__dirname, "..", "..");
@@ -75,6 +88,25 @@ function createWindow(): void {
 
 function registerIpc(): void {
   registerAllIpc();
+  ipcMain.handle("window:setTaskbarState", (_event, payload: { busy?: boolean; progress?: number; flash?: boolean; error?: boolean }) => {
+    if (!mainWindow || mainWindow.isDestroyed()) return { ok: false };
+    activeTaskbarBusy = Boolean(payload?.busy);
+    if (payload?.error) {
+      mainWindow.setProgressBar(1, { mode: "error" });
+      if (!mainWindow.isFocused()) mainWindow.flashFrame(true);
+      return { ok: true };
+    }
+    if (payload?.busy) {
+      const p = typeof payload.progress === 'number' ? Math.max(0, Math.min(1, payload.progress)) : 0.5;
+      mainWindow.setProgressBar(p);
+      return { ok: true };
+    }
+    mainWindow.setProgressBar(-1);
+    if (payload?.flash && !mainWindow.isFocused()) {
+      mainWindow.flashFrame(true);
+    }
+    return { ok: true };
+  });
 }
 
 const CSP_HEADER = [
