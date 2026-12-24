@@ -15,6 +15,8 @@ import {
   Plus,
 } from "lucide-react";
 import { useStudioStore, StudioSettings } from "../../store/useStudioStore";
+import { MCP_CATALOG, MCP_CATEGORIES, type McpCategory, type McpCatalogPreset } from "../../../shared/catalog/mcpCatalog";
+import { SKILLS_CATALOG } from "../../../shared/catalog/skillsCatalog";
 
 interface McpServerStatusItem {
   name: string;
@@ -61,6 +63,8 @@ export const SettingsModal: React.FC = () => {
   const [mcpToolsCount, setMcpToolsCount] = useState(0);
   const [mcpBusy, setMcpBusy] = useState(false);
   const [mcpNotice, setMcpNotice] = useState("");
+  const [mcpCategory, setMcpCategory] = useState<"All" | McpCategory>("All");
+  const [mcpSearch, setMcpSearch] = useState("");
 
   const getMcpApi = (): McpBridgeApi =>
     (window as unknown as { zydive?: McpBridgeApi }).zydive || {};
@@ -160,6 +164,29 @@ export const SettingsModal: React.FC = () => {
       }
       setMcpConfigText(JSON.stringify(parsed, null, 2));
       setMcpNotice(`Added '${presetKey}' preset. Click Save & Connect MCP to activate.`);
+    } catch {
+      setMcpNotice("Fix JSON syntax in editor before adding a preset.");
+    }
+  };
+
+  const handleAddCatalogPreset = (preset: McpCatalogPreset) => {
+    try {
+      const parsed = JSON.parse(mcpConfigText || '{"mcpServers":{}}') as {
+        mcpServers?: Record<string, { command: string; args: string[] }>;
+      };
+      if (!parsed.mcpServers || typeof parsed.mcpServers !== "object") {
+        parsed.mcpServers = {};
+      }
+      parsed.mcpServers[preset.id] = {
+        command: preset.command,
+        args: [...preset.args],
+      };
+      setMcpConfigText(JSON.stringify(parsed, null, 2));
+      setMcpNotice(
+        preset.requiresExternalInstall
+          ? `Added '${preset.name}' preset (external tool required). Click Save & Connect MCP.`
+          : `Added '${preset.name}' preset. Click Save & Connect MCP.`
+      );
     } catch {
       setMcpNotice("Fix JSON syntax in editor before adding a preset.");
     }
@@ -425,42 +452,104 @@ export const SettingsModal: React.FC = () => {
                   )}
                 </div>
 
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between">
-                    <span className="text-zinc-200 font-medium">Quick Add MCP Presets</span>
-                    <div className="flex items-center gap-1.5">
-                      <button
-                        type="button"
-                        onClick={() => injectMcpPreset("filesystem")}
-                        className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-studio-bg hover:bg-studio-elevated border border-studio-border text-[11px] text-zinc-200 transition"
-                      >
-                        <Plus className="w-3 h-3" />
-                        <span>Filesystem</span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => injectMcpPreset("git")}
-                        className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-studio-bg hover:bg-studio-elevated border border-studio-border text-[11px] text-zinc-200 transition"
-                      >
-                        <Plus className="w-3 h-3" />
-                        <span>Git</span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => injectMcpPreset("memory")}
-                        className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-studio-bg hover:bg-studio-elevated border border-studio-border text-[11px] text-zinc-200 transition"
-                      >
-                        <Plus className="w-3 h-3" />
-                        <span>Memory</span>
-                      </button>
+                <div className="space-y-2.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <div className="text-zinc-200 font-medium">zYDive Plugin Hub &amp; MCP Marketplace</div>
+                      <div className="text-[11px] text-zinc-500">
+                        One-click presets (Roblox, Unity, Godot, UE5, Blender, Sculta 3D external sidecar, FiveM, Supabase, Playwright).
+                      </div>
                     </div>
+                    <input
+                      type="text"
+                      value={mcpSearch}
+                      onChange={(e) => setMcpSearch(e.target.value)}
+                      placeholder="Search plugins..."
+                      className="w-44 rounded-lg bg-zinc-950 border border-studio-border px-2.5 py-1 text-[11px] text-zinc-100 focus:outline-none focus:border-zinc-500"
+                    />
                   </div>
 
-                  {mcpConfigPath && (
-                    <div className="text-[10px] text-zinc-500 font-mono truncate">
-                      Config: {mcpConfigPath}
+                  <div className="flex flex-wrap gap-1.5">
+                    {(["All", ...MCP_CATEGORIES] as const).map((cat) => (
+                      <button
+                        key={cat}
+                        type="button"
+                        onClick={() => setMcpCategory(cat)}
+                        className={`px-2.5 py-1 rounded-lg text-[11px] border transition ${
+                          mcpCategory === cat
+                            ? "bg-studio-elevated text-white border-zinc-500"
+                            : "bg-zinc-950 text-zinc-400 border-studio-border hover:text-zinc-200"
+                        }`}
+                      >
+                        {cat}
+                      </button>
+                    ))}
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-56 overflow-y-auto pr-1">
+                    {MCP_CATALOG.filter((p) => {
+                      const catOk = mcpCategory === "All" || p.category === mcpCategory;
+                      const q = mcpSearch.trim().toLowerCase();
+                      const qOk = !q || p.name.toLowerCase().includes(q) || p.description.toLowerCase().includes(q);
+                      return catOk && qOk;
+                    }).map((preset) => {
+                      const srv = mcpServers.find((s) => s.name === preset.id);
+                      const statusLabel = srv
+                        ? srv.connected
+                          ? "Connected"
+                          : "Disconnected"
+                        : preset.requiresExternalInstall
+                          ? "Not installed"
+                          : "Ready";
+                      const statusColor = srv
+                        ? srv.connected
+                          ? "text-emerald-400"
+                          : "text-amber-400"
+                        : "text-zinc-400";
+                      return (
+                        <div
+                          key={preset.id}
+                          className="p-2.5 rounded-xl bg-zinc-950/90 border border-studio-border flex flex-col justify-between gap-2"
+                        >
+                          <div className="space-y-1">
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="text-zinc-100 font-medium text-xs">{preset.name}</span>
+                              <span className={`text-[10px] font-mono ${statusColor}`}>{statusLabel}</span>
+                            </div>
+                            <p className="text-[11px] text-zinc-400 leading-snug">{preset.description}</p>
+                            {preset.licenseNote && (
+                              <div className="text-[10px] text-amber-300/90 font-mono">{preset.licenseNote}</div>
+                            )}
+                          </div>
+                          <div className="flex items-center justify-between gap-2 pt-1 border-t border-zinc-900">
+                            <span className="text-[10px] text-zinc-500 font-mono truncate">{preset.command}</span>
+                            <button
+                              type="button"
+                              onClick={() => handleAddCatalogPreset(preset)}
+                              className="px-2 py-0.5 rounded-md bg-studio-elevated hover:bg-zinc-800 border border-studio-border text-[11px] text-zinc-100 shrink-0"
+                            >
+                              + Add
+                            </button>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  <div className="p-2.5 rounded-xl bg-zinc-950/70 border border-studio-border space-y-1.5">
+                    <div className="text-[11px] text-zinc-300 font-medium">Skills Profiles (0 MB, Agent Prompt)</div>
+                    <div className="flex flex-wrap gap-1.5">
+                      {SKILLS_CATALOG.map((sk) => (
+                        <span
+                          key={sk.id}
+                          title={sk.description}
+                          className="px-2 py-0.5 rounded-md bg-zinc-900 border border-studio-border text-[10px] text-zinc-300"
+                        >
+                          {sk.name}
+                        </span>
+                      ))}
                     </div>
-                  )}
+                  </div>
 
                   <textarea
                     value={mcpConfigText}
