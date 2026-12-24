@@ -37,25 +37,15 @@ interface AgentRunData {
   cancelled?: boolean;
 }
 
-// === API key resolution ===
-// Order: (1) process.env.OPENROUTER_API_KEY, (2) userData/zydive-api-key.txt
-function resolveApiKey(): { key?: string; source?: string; error?: string } {
-  const envKey = (process.env.OPENROUTER_API_KEY || "").trim();
-  if (envKey) return { key: envKey, source: "env" };
-
-  try {
-    const filePath = path.join(app.getPath("userData"), "zydive-api-key.txt");
-    if (fs.existsSync(filePath)) {
-      const content = fs.readFileSync(filePath, "utf8").trim();
-      if (content) return { key: content, source: "userData/zydive-api-key.txt" };
-    }
-  } catch {
-    // Fall through to error
+// === License key resolution ===
+// The license key is passed by the renderer in agent:run params.
+// The Worker validates the license before forwarding to the AI provider.
+function resolveLicenseKey(params: AgentRunParams): { key?: string; error?: string } {
+  const key = String(params?.licenseKey || "").trim().toUpperCase();
+  if (!key) {
+    return { error: "No license key provided. Sign in or enter a license key first." };
   }
-
-  return {
-    error: "No OpenRouter API key found. Set process.env.OPENROUTER_API_KEY or place your key at " + path.join(app.getPath("userData"), "zydive-api-key.txt"),
-  };
+  return { key };
 }
 
 // === Active run tracking ===
@@ -139,13 +129,13 @@ export function registerAgentIpc(): void {
     const p = params as AgentRunParams;
 
     // API key resolution
-    const apiKeyResult = resolveApiKey();
-    if (!apiKeyResult.key) {
+    const licenseResult = resolveLicenseKey(p);
+    if (!licenseResult.key) {
       return errResult(
         requestId,
-        "NO_API_KEY",
-        "Set OPENROUTER_API_KEY env var, or place your key at %APPDATA%/zydive-ai/zydive-api-key.txt",
-        apiKeyResult.error || "Missing OpenRouter API key",
+        "NO_LICENSE_KEY",
+        "Sign in or enter a license key first.",
+        licenseResult.error || "Missing license key",
         "engine"
       );
     }
@@ -170,7 +160,7 @@ export function registerAgentIpc(): void {
       const model = selectModelForRoute(route);
 
       const result = await runComposerAgent({
-        apiKey: apiKeyResult.key,
+        licenseKey: licenseResult.key || "",
         messages,
         images: attachments,
         language: (p.stack as LanguageProfile) || "auto",
@@ -201,20 +191,26 @@ export function registerAgentIpc(): void {
       }
       const msg = err instanceof Error ? err.message : String(err);
       let rootCause = "AGENT_RUN_FAILED";
-      let recovery = "Check internet connection, OpenRouter API key, and retry.";
+      let recovery = "Check internet connection, license status, and retry.";
       const lower = msg.toLowerCase();
-      if (lower.includes("401") || lower.includes("unauthorized")) {
+      if (lower.includes("hwid_mismatch") || lower.includes("hwid mismatch") || lower.includes("bound to another")) {
+        rootCause = "HWID_MISMATCH";
+        recovery = "Key is bound to another PC. Contact support to reset HWID.";
+      } else if (lower.includes("missing_hwid")) {
+        rootCause = "MISSING_HWID";
+        recovery = "Restart zYDive AI to refresh HWID and retry.";
+      } else if (lower.includes("401") || lower.includes("unauthorized") || lower.includes("invalid_key_format")) {
         rootCause = "AUTH_INVALID";
-        recovery = "OpenRouter API key is invalid. Check OPENROUTER_API_KEY or zydive-api-key.txt.";
-      } else if (lower.includes("429") || lower.includes("rate")) {
+        recovery = "License key is invalid. Sign in or enter a valid license key.";
+      } else if (lower.includes("429") || lower.includes("rate") || lower.includes("rate_limited")) {
         rootCause = "RATE_LIMITED";
-        recovery = "Too many requests. Wait 1 minute and retry.";
+        recovery = "Daily limit reached. Resets at 00:00 UTC.";
       } else if (lower.includes("fetch") || lower.includes("network") || lower.includes("enotfound")) {
         rootCause = "OFFLINE";
         recovery = "Check internet connection and retry.";
-      } else if (lower.includes("missing openrouter api key")) {
-        rootCause = "NO_API_KEY";
-        recovery = "Set OPENROUTER_API_KEY env var, or place your key at %APPDATA%/zydive-ai/zydive-api-key.txt";
+      } else if (lower.includes("missing license key")) {
+        rootCause = "NO_LICENSE_KEY";
+        recovery = "Sign in or enter a license key first.";
       }
       return errResult(requestId, rootCause, recovery, msg, "engine");
     } finally {

@@ -1,5 +1,6 @@
 import type { LanguageProfile } from "./prompts";
 import { selectModelForRoute, type TaskRouteMode } from "./router";
+import { getMachineHwid } from "../license/hwid";
 
 export interface ChatMessage {
   role: "system" | "user" | "assistant";
@@ -25,7 +26,7 @@ type ContentPart =
   | { type: "image_url"; image_url: { url: string } };
 
 export interface RunComposerAgentParams {
-  apiKey: string;
+  licenseKey: string;
   messages: ChatMessage[];
   images?: AgentImageAttachment[];
   language?: LanguageProfile;
@@ -35,33 +36,31 @@ export interface RunComposerAgentParams {
   signal?: AbortSignal;
 }
 
-const OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions";
+const WORKER_CHAT_URL = "https://zydive-proxy.zyroxcor.workers.dev/api/chat";
 const VISION_MODELS = ["google/gemini-2.5-flash", "openai/gpt-4o-mini"];
 
-async function callVisionModel(apiKey: string, messages: ChatMessage[], signal?: AbortSignal) {
+async function callVisionModel(licenseKey: string, hwid: string, messages: ChatMessage[], signal?: AbortSignal) {
   let lastErr: unknown = null;
-  for (const model of VISION_MODELS) {
-    try {
-      const res = await fetch(OPENROUTER_URL, {
-        method: "POST",
-        headers: {
-          Authorization: "Bearer " + apiKey,
-          "Content-Type": "application/json",
-          "HTTP-Referer": "https://zydive.ai",
-          "X-Title": "zYDive AI",
-        },
-        body: JSON.stringify({ model, messages }),
-        signal,
-      });
-      const data = (await res.json()) as any;
-      if (res.ok && data?.choices?.length) return data;
-      lastErr = new Error(data?.error?.message || "Vision API " + res.status);
-    } catch (err) {
-      if (signal?.aborted) throw new Error("Request aborted");
-      lastErr = err;
-    }
+  try {
+    const res = await fetch(WORKER_CHAT_URL, {
+      method: "POST",
+      headers: {
+        Authorization: "Bearer " + licenseKey,
+        "X-HWID": hwid,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ messages, stream: false }),
+      signal,
+    });
+    const data = (await res.json().catch(() => ({}))) as any;
+    if (res.ok && data?.ok && data?.data?.choices?.length) return data.data;
+    const errMsg = data?.error?.message || data?.error || ("Vision API " + res.status);
+    lastErr = new Error(typeof errMsg === "string" ? errMsg : JSON.stringify(errMsg));
+  } catch (err) {
+    if (signal?.aborted) throw new Error("Request aborted");
+    lastErr = err;
   }
-  throw lastErr instanceof Error ? lastErr : new Error("All vision models failed");
+  throw lastErr instanceof Error ? lastErr : new Error("Vision request failed");
 }
 
 async function parseSSEStream(
@@ -113,40 +112,51 @@ async function parseSSEStream(
 }
 
 async function callTextModelStream(
-  apiKey: string,
+  licenseKey: string,
+  hwid: string,
   messages: ChatMessage[],
   model: string,
   onChunk: (chunk: string) => void,
   signal?: AbortSignal
 ): Promise<string> {
-  const res = await fetch(OPENROUTER_URL, {
+  const res = await fetch(WORKER_CHAT_URL, {
     method: "POST",
     headers: {
-      Authorization: "Bearer " + apiKey,
+      Authorization: "Bearer " + licenseKey,
+      "X-HWID": hwid,
       "Content-Type": "application/json",
-      "HTTP-Referer": "https://zydive.ai",
-      "X-Title": "zYDive AI",
     },
-    body: JSON.stringify({ model, messages, stream: true }),
+    body: JSON.stringify({ messages, stream: true, task_mode: model }),
     signal,
   });
 
+  const contentType = (res.headers.get("content-type") || "").toLowerCase();
+
   if (!res.ok) {
-    let errMsg = "OpenRouter API " + res.status;
+    let errMsg = "Worker API " + res.status;
+    let errCode = "";
     try {
-      const txt = await res.text();
-      if (txt) errMsg += ": " + txt.slice(0, 200);
+      const errData = (await res.json().catch(() => ({}))) as any;
+      errCode = String(errData?.code || "");
+      const m = errData?.error?.message || errData?.error;
+      if (typeof m === "string" && m) errMsg = errCode ? (errCode + ": " + m) : m;
+      else if (errCode) errMsg = errCode + " (HTTP " + res.status + ")";
     } catch {}
     throw new Error(errMsg);
   }
 
-  if (res.body) {
+  // Worker returns text/event-stream for streaming, application/json for errors or non-streaming
+  if (contentType.includes("text/event-stream") && res.body) {
     return parseSSEStream(res.body as ReadableStream<Uint8Array>, onChunk, signal);
   }
 
-  // Non-streaming fallback
-  const data = (await res.json()) as { choices?: Array<{ message?: { content?: string } }> };
-  const text = data?.choices?.[0]?.message?.content ?? "";
+  // Non-streaming JSON response (error fallback or non-stream)
+  const data = (await res.json().catch(() => ({}))) as any;
+  if (data?.ok === false) {
+    const errMsg = data?.error?.message || data?.error || "Worker API error";
+    throw new Error(typeof errMsg === "string" ? errMsg : JSON.stringify(errMsg));
+  }
+  const text = data?.content || data?.choices?.[0]?.message?.content || "";
   if (text) onChunk(text);
   return text;
 }
@@ -192,17 +202,19 @@ export function parseFileChangesFromReply(reply: string): ParsedFileChange[] {
 }
 
 export async function runComposerAgent(params: RunComposerAgentParams): Promise<{ reply: string; changes: ParsedFileChange[] }> {
-  const { apiKey, messages, images, route, onStep, onChunk, signal } = params;
+  const { licenseKey, messages, images, route, onStep, onChunk, signal } = params;
 
   const emitStep = (s: string): void => { try { onStep?.(s); } catch {} };
   const emitChunk = (c: string): void => { try { onChunk?.(c); } catch {} };
 
   emitStep("Preparing request...");
 
-  if (!apiKey || !apiKey.trim()) {
-    emitStep("Error: Missing API key");
-    throw new Error("Missing OpenRouter API key");
+  if (!licenseKey || !licenseKey.trim()) {
+    emitStep("Error: Missing license key");
+    throw new Error("Missing license key");
   }
+
+  const hwid = getMachineHwid();
 
   const enriched: ChatMessage[] = [...messages];
   if (images && images.length > 0) {
@@ -227,7 +239,7 @@ export async function runComposerAgent(params: RunComposerAgentParams): Promise<
     let reply: string;
     if (hasImages) {
       emitStep("Routing to vision model (image attached)...");
-      const data = await callVisionModel(apiKey, enriched, signal);
+      const data = await callVisionModel(licenseKey, hwid, enriched, signal);
       reply = data?.choices?.[0]?.message?.content ?? "";
       emitStep("Streaming response...");
       if (reply) emitChunk(reply);
@@ -235,7 +247,7 @@ export async function runComposerAgent(params: RunComposerAgentParams): Promise<
     } else {
       emitStep("Routing to " + model + " (mode: " + routeMode + ")...");
       emitStep("Streaming response...");
-      reply = await callTextModelStream(apiKey, enriched, model, emitChunk, signal);
+      reply = await callTextModelStream(licenseKey, hwid, enriched, model, emitChunk, signal);
       emitStep("Response complete.");
     }
 
