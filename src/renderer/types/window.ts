@@ -18,7 +18,7 @@ export type IpcResult<TData = unknown> =
   | { ok: false; requestId: string; error: IpcError };
 
 export interface ZydiveBridge {
-  getInit: () => Promise<IpcResult<{ hwid: string; version: string; store: Record<string, unknown> }>>;
+  getInit: () => Promise<IpcResult<{ hwid: string; version: string; store: Record<string, unknown>; isDev: boolean }>>;
   saveStore: (patch: Record<string, unknown>) => Promise<IpcResult<{ saved: boolean; keys: string[] }>>;
   windowAction: (action: "min" | "max" | "close") => Promise<IpcResult<{ action: string; ok: boolean }>>;
   openExternal: (url: string) => Promise<IpcResult<{ url: string }>>;

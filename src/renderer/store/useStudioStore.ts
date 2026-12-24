@@ -52,6 +52,7 @@ interface StudioState {
   lang: LangCode;
   hwid: string;
   appVersion: string;
+  isDev: boolean;
   isAuthenticated: boolean;
   licenseKey: string;
   planLabel: string;
@@ -88,7 +89,7 @@ interface StudioState {
   terminalOpen: boolean;
 
   t: (key: string) => string;setLang: (lang: LangCode) => void;
-  setInitData: (data: { hwid: string; version: string; store?: Record<string, unknown> }) => void;
+  setInitData: (data: { hwid: string; version: string; store?: Record<string, unknown>; isDev?: boolean }) => void;
   setLicenseSuccess: (
     key: string,
     meta: { plan?: string; days_left?: string; usage_count?: number; daily_limit?: number }
@@ -168,6 +169,7 @@ export const useStudioStore = create<StudioState>((set, get) => ({
   lang: "en",
   hwid: "",
   appVersion: "${APP_VERSION}",
+  isDev: false,
   isAuthenticated: false,
   licenseKey: "",
   planLabel: "PRO",
@@ -211,7 +213,7 @@ export const useStudioStore = create<StudioState>((set, get) => ({
     void window.zydive?.saveStore({ lang });
   },
 
-  setInitData: ({ hwid, version, store }) => {
+  setInitData: ({ hwid, version, store, isDev }) => {
     const s = store || {};
     const currentVer = version || "${APP_VERSION}";
     const seenVersion = typeof s.seenWhatsNewVersion === "string" ? s.seenWhatsNewVersion : "";
@@ -235,6 +237,7 @@ export const useStudioStore = create<StudioState>((set, get) => ({
     set({
       hwid,
       appVersion: currentVer,
+      isDev: typeof isDev === "boolean" ? isDev : false,
       whatsNewOpen: seenVersion !== currentVer,
       sessions: restoredSessions,
       activeSessionId: restoredActiveSession,

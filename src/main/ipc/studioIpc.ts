@@ -6,7 +6,7 @@ import { okResult, errResult, newRequestId, type IpcResult } from "../../shared/
 import { getMachineHwid } from "../license/hwid";
 
 const URL_RE = /^https?:\/\//i;
-interface GetInitData { hwid: string; version: string; store: Record<string, unknown>; }
+interface GetInitData { hwid: string; version: string; store: Record<string, unknown>; isDev: boolean; }
 interface SaveStoreData { saved: boolean; keys: string[]; }
 interface WindowActionData { action: string; ok: boolean; }
 interface OpenExternalData { url: string; }
@@ -34,7 +34,7 @@ function writeStoreFile(patch: Record<string, unknown>): Record<string, unknown>
 export function registerStudioIpc(): void {
   ipcMain.handle(IPC.studio.getInit, (): IpcResult<GetInitData> => {
     const requestId = newRequestId();
-    try { return okResult(requestId, { hwid: getMachineHwid(), version: app.getVersion(), store: readStoreFile() }); }
+    try { return okResult(requestId, { hwid: getMachineHwid(), version: app.getVersion(), store: readStoreFile(), isDev: !app.isPackaged }); }
     catch (err) { return errResult(requestId, "GET_INIT_FAILED", "Restart zYDive AI.", err instanceof Error ? err.message : String(err)); }
   });
 

@@ -5,7 +5,7 @@ import { useStudioStore } from "../../store/useStudioStore";
 import { LANGUAGES } from "../../i18n/locales";
 
 export const AuthGate: React.FC = () => {
-  const { lang, t, hwid, setLicenseSuccess } = useStudioStore();
+  const { lang, t, hwid, setLicenseSuccess, isDev } = useStudioStore();
 
   const [mode, setMode] = useState<"signin" | "order">("signin");
   const [licenseKey, setLicenseKey] = useState("");
@@ -42,7 +42,8 @@ export const AuthGate: React.FC = () => {
       if (!res.ok) {
         const err = res.error;
         const rc = err.rootCause || "IPC_ERROR";
-        if (rc === "OFFLINE") setErrorMsg("No connection to license server. Check internet and retry.");
+        if (rc === "HWID_MISMATCH") setErrorMsg("Key is bound to another PC. Contact support to reset HWID.");
+        else if (rc === "OFFLINE") setErrorMsg("No connection to license server. Check internet and retry.");
         else if (rc === "AUTH_INVALID") setErrorMsg(err.message || "Invalid license key.");
         else if (rc === "RATE_LIMITED") setErrorMsg("Too many attempts. Wait 1 minute and retry.");
         else if (rc === "SERVER_5XX") setErrorMsg("License server error. Retry in a few minutes.");
@@ -69,7 +70,8 @@ export const AuthGate: React.FC = () => {
       if (!res.ok) {
         const err = res.error;
         const rc = err.rootCause || "IPC_ERROR";
-        if (rc === "OFFLINE") setErrorMsg("No connection to order server. Check internet and retry.");
+        if (rc === "HWID_MISMATCH") setErrorMsg("Key is bound to another PC. Contact support to reset HWID.");
+        else if (rc === "OFFLINE") setErrorMsg("No connection to order server. Check internet and retry.");
         else if (rc === "AUTH_INVALID") setErrorMsg(err.message || "Invalid order fields.");
         else if (rc === "RATE_LIMITED") setErrorMsg("Too many attempts. Wait 1 minute and retry.");
         else if (rc === "SERVER_5XX") setErrorMsg("Order server error. Retry in a few minutes.");
@@ -198,6 +200,18 @@ export const AuthGate: React.FC = () => {
         <div className="mt-5 pt-3.5 border-t border-studio-border/80 flex items-center justify-center text-[11px] text-zinc-500 font-mono">
           <span>zYDive AI v{APP_VERSION}</span>
         </div>
+
+        {isDev && (
+          <div className="mt-3 pt-3 border-t border-studio-border/60 text-[10px] text-zinc-500 space-y-1">
+            <div className="flex items-center gap-2 text-yellow-300/80">
+              <span className="px-1.5 py-0.5 rounded bg-yellow-500/15 border border-yellow-500/30 font-semibold">DEV</span>
+              <span>Development build — not for release</span>
+            </div>
+            <div className="text-zinc-600 leading-relaxed">
+              HWID mismatch? Use <button type="button" onClick={() => void handleCopyHwid()} className="text-zinc-300 underline hover:text-white">Copy HWID</button> and contact support to reset.
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );
