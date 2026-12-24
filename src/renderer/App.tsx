@@ -78,7 +78,7 @@ class StudioErrorBoundary extends React.Component<
     if (this.state.hasError) {
       return (
         <div className="h-screen w-screen bg-studio-bg text-zinc-100 flex items-center justify-center p-6">
-          <div className="max-w-md w-full rounded-2xl bg-studio-surface border border-rose-500/40 p-6 space-y-4">
+          <div className="max-w-md w-full rounded-2xl bg-studio-surface border border-studio-danger/40 p-6 space-y-4">
             <h2 className="text-base font-semibold text-white">Do?lo je do neo?ekivane gre?ke</h2>
             <p className="text-xs text-zinc-300 font-mono bg-studio-bg p-3 rounded-xl border border-studio-border break-words">
               {this.state.message}
@@ -89,7 +89,7 @@ class StudioErrorBoundary extends React.Component<
             <button
               type="button"
               onClick={() => this.setState({ hasError: false, message: "" })}
-              className="px-4 py-2 rounded-xl bg-zinc-100 hover:bg-gradient-to-r from-[#7C3AED] to-[#6366F1] text-zinc-950 font-semibold text-xs font-semibold transition"
+              className="px-4 py-2 rounded-xl bg-zinc-100 hover:bg-gradient-to-r from-[#7C3AED] to-[#6366F1] text-zinc-950 font-semibold text-xs transition"
             >
               Nastavi rad
             </button>
@@ -227,7 +227,7 @@ const StudioShell: React.FC = () => {
       <div className="h-screen w-screen bg-studio-bg text-zinc-100 flex flex-col overflow-hidden">
         <TitleBar />
         {showOnboarding && !workspaceRoot && (
-          <div className="bg-indigo-500/15 border-b border-white/[0.08] px-4 py-2 flex items-center justify-between text-xs text-indigo-100 shrink-0">
+          <div className="bg-studio-accent/10 border-b border-studio-hairline px-4 py-2 flex items-center justify-between text-xs text-indigo-100 shrink-0">
             <span>
             </span>
             <div className="flex items-center gap-2">
