@@ -1,4 +1,4 @@
-import { app, BrowserWindow, ipcMain, shell, dialog } from "electron";
+import { app, BrowserWindow, ipcMain, shell, dialog, session } from "electron";
 import path from "path";
 import fs from "fs";
 import { trayController } from "./tray";
@@ -43,6 +43,24 @@ function createWindow(): void {
     mainWindow?.show();
   });
 
+  // External links open in system browser; deny all in-app popups
+  mainWindow.webContents.setWindowOpenHandler(({ url }) => {
+    if (URL_RE.test(url)) {
+      void shell.openExternal(url);
+    }
+    return { action: "deny" };
+  });
+
+  // Block navigation away from the app (dev server or file://)
+  mainWindow.webContents.on("will-navigate", (event, url) => {
+    const devUrl = process.env["ELECTRON_RENDERER_URL"];
+    const allowed = isDev && devUrl ? url.startsWith(devUrl) : url.startsWith("file://");
+    if (!allowed) {
+      event.preventDefault();
+      if (URL_RE.test(url)) void shell.openExternal(url);
+    }
+  });
+
   mainWindow.on("closed", () => {
     mainWindow = null;
   });
@@ -59,7 +77,39 @@ function registerIpc(): void {
   registerAllIpc();
 }
 
+const CSP_HEADER = [
+  "default-src 'self'",
+  "script-src 'self'",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob:",
+  "font-src 'self' data:",
+  "connect-src 'self' http://127.0.0.1:* ws://127.0.0.1:* https://zydive-ai.zyroxcor.workers.dev https://api.github.com https://github.com",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "frame-src 'self' blob: data:",
+  "form-action 'self'",
+].join("; ");
+
+function installSecurityHandlers(): void {
+  // Defense-in-depth: CSP header for all responses (meta tag in index.html is primary)
+  session.defaultSession.webRequest.onHeadersReceived((details, callback) => {
+    callback({
+      responseHeaders: {
+        ...details.responseHeaders,
+        "Content-Security-Policy": [CSP_HEADER],
+      },
+    });
+  });
+
+  // Deny all permissions except clipboard (AuthGate / StatusBar use clipboard-write)
+  session.defaultSession.setPermissionRequestHandler((_webContents, permission, callback) => {
+    const allowed = permission === "clipboard-read" || permission === "clipboard-sanitized-write";
+    callback(allowed);
+  });
+}
+
 app.whenReady().then(() => {
+  installSecurityHandlers();
   registerIpc();
   createWindow();
   trayController.init();
