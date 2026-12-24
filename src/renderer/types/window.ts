@@ -63,7 +63,7 @@ export interface ZydiveBridge {
   initRulesFile: (folder: string, stack?: string) => Promise<{ ok: boolean; rulesContent?: string; tree?: FileNode[]; error?: string }>;
   scanTree: (folder: string) => Promise<FileNode[]>;
   readFile: (folder: string, relPath: string) => Promise<string>;
-  applyChanges: (folder: string, changes: ParsedFileChange[], label?: string, autoBackup?: boolean) => Promise<{ tree: FileNode[]; checkpoints: CheckpointMeta[] }>;
+  applyChanges: (folder: string, changes: ParsedFileChange[], label?: string, autoBackup?: boolean) => Promise<{ tree: FileNode[]; checkpoints: CheckpointMeta[]; verify?: { ok?: boolean; summary?: string; errors?: string[] } }>;
   deleteFile: (folder: string, relPath: string) => Promise<{ tree: FileNode[]; checkpoints: CheckpointMeta[] }>;
   listCheckpoints: (folder: string) => Promise<CheckpointMeta[]>;
   restoreCheckpoint: (folder: string, checkpointId: string) => Promise<{ ok: boolean; tree: FileNode[]; checkpoints: CheckpointMeta[] }>;

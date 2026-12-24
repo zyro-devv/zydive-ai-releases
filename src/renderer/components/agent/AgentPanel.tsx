@@ -12,6 +12,8 @@ import {
   Compass,
 } from "lucide-react";
 import { useStudioStore } from "../../store/useStudioStore";
+import { pushNotification } from "../NotificationsLayer";
+import { playSoundCue } from "../../audio/soundSynth";
 import { SKILLS_CATALOG } from "../../../shared/catalog/skillsCatalog";
 import { AgentImageAttachment, FileNode, ParsedFileChange } from "../../types/window";
 import type { LanguageProfile } from "../../../main/ai/prompts";
@@ -305,6 +307,16 @@ export const AgentPanel: React.FC<AgentPanelProps> = ({
     refreshTreeAndCheckpoints(res.tree, res.checkpoints);
     openFileTab(relPath, change.content);
     setAppliedKeys((prev) => ({ ...prev, [`${msgId}-${idx}`]: true }));
+    const verify = res.verify;
+    const muted = (() => { try { return localStorage.getItem("zydive:muted") === "1"; } catch { return false; } })();
+    if (verify && verify.ok === false) {
+      const detail = verify.errors && verify.errors.length > 0 ? verify.errors[0] : (verify.summary || "Type/check issues detected.");
+      pushNotification({ title: "Auto-verify issues", message: `${relPath}: ${detail}`, kind: "warn" });
+      playSoundCue("error", { muted, volume: 0.35 });
+    } else {
+      pushNotification({ title: "Changes applied", message: verify?.summary ? `${relPath} · ${verify.summary}` : relPath, kind: "success" });
+      playSoundCue("done", { muted, volume: 0.3 });
+    }
   };
 
   const handleSend = async (overridePrompt?: string) => {
