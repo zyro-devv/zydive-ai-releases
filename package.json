@@ -66,6 +66,7 @@
   "build": {
     "appId": "ai.zydive.studio",
     "productName": "zYDive AI",
+    "artifactName": "zYDive-AI-Setup-${version}.${ext}",
     "directories": {
       "output": "release",
       "buildResources": "resources"
@@ -109,7 +110,8 @@
       "uninstallerIcon": "resources/icon.ico",
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "shortcutName": "zYDive AI"
+      "shortcutName": "zYDive AI",
+      "deleteAppDataOnUninstall": false
     },
     "publish": [
       {
