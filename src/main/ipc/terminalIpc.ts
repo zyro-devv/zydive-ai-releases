@@ -3,6 +3,7 @@ import { IPC } from "../../shared/contracts/ipcChannels";
 import { okResult, errResult, newRequestId, type IpcResult } from "../../shared/contracts/ipcEnvelopes";
 import path from "path";
 import { terminalManager } from "../terminal/ptyManager";
+import { evaluateTerminalPermission } from "../workspace/permissionGates";
 
 export function registerTerminalIpc(): void {
   ipcMain.handle(IPC.terminal.start, async (_e, cwd: unknown): Promise<IpcResult<{ ok: boolean }>> => {
@@ -65,7 +66,11 @@ export function registerTerminalIpc(): void {
       if (typeof cmd !== "string") {
         return errResult(requestId, "INVALID_PAYLOAD", "terminal.run expects a command string.", "Invalid terminal command");
       }
-      terminalManager.runCommand(cmd);
+      const gate = evaluateTerminalPermission(cmd);
+    if (gate.level === "blocked") {
+      return errResult(requestId, "COMMAND_BLOCKED", gate.reason, gate.reason);
+    }
+    terminalManager.runCommand(cmd);
       return okResult(requestId, { ok: true });
     } catch (err) {
       return errResult(requestId, "TERMINAL_RUN_FAILED", "Restart the terminal session and try again.", err instanceof Error ? err.message : String(err));

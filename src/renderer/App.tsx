@@ -9,6 +9,7 @@ import { AgentPanel } from "./components/agent/AgentPanel";
 import { IntegratedTerminal } from "./components/terminal/IntegratedTerminal";
 import { WhatsNewModal, IssueReportModal, CommandPalette } from "./components/modals/StudioModals";
 import { SettingsModal } from "./components/settings/SettingsModal";
+import { IntroOverlay, hasSeenIntro } from "./components/IntroOverlay";
 import { useStudioStore } from "./store/useStudioStore";
 
 let lastCrashSentAt = 0;
@@ -105,6 +106,7 @@ const StudioShell: React.FC = () => {
   const [showSplash, setShowSplash] = useState<boolean>(true);
   const [externalPrompt, setExternalPrompt] = useState<string | undefined>(undefined);
   const [externalStack, setExternalStack] = useState<string | undefined>(undefined);
+  const [introVisible, setIntroVisible] = useState<boolean>(() => !hasSeenIntro());
   const [showOnboarding, setShowOnboarding] = useState<boolean>(false);
 
   const isAuthenticated = useStudioStore((s) => s.isAuthenticated);
@@ -197,6 +199,7 @@ const StudioShell: React.FC = () => {
             Loading zYDive AI...
           </div>
           <StatusBar />
+        <IntroOverlay visible={introVisible} onDismiss={() => setIntroVisible(false)} />
         </div>
       </>
     );
