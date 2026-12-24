@@ -579,14 +579,14 @@ export const AgentPanel: React.FC<AgentPanelProps> = ({
 
         {selectedPreviewElement && (
             <div className="mb-2 inline-flex items-center gap-2 px-2.5 py-1 rounded-md bg-violet-600/20 border border-violet-500/40 text-xs text-violet-200">
-              <span>?? Selected: &lt;{selectedPreviewElement.tag}&gt; "{selectedPreviewElement.text || selectedPreviewElement.selectorPath}"</span>
+              <span>Selected: &lt;{selectedPreviewElement.tag}&gt; "{selectedPreviewElement.text || selectedPreviewElement.selectorPath}"</span>
               <button
                 type="button"
                 onClick={() => setSelectedPreviewElement(null)}
                 className="text-violet-300 hover:text-white font-bold"
                 aria-label="Clear selected element"
               >
-                ?
+                x
               </button>
             </div>
           )}
@@ -691,7 +691,7 @@ export const AgentPanel: React.FC<AgentPanelProps> = ({
               <button
                 type="button"
                 onClick={() => void handleSend()}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-zinc-100 hover:bg-gradient-to-r from-[#7C3AED] to-[#6366F1] text-zinc-950 font-semibold text-xs font-semibold transition"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-zinc-100 hover:bg-gradient-to-r from-[#7C3AED] to-[#6366F1] text-zinc-950 font-semibold text-xs transition"
               >
                 <Send className="w-3 h-3" />
                 <span>{agentMode === "plan" ? t("planBtn") : t("send")}</span>

@@ -234,7 +234,7 @@ const StudioShell: React.FC = () => {
               <button
                 type="button"
                 onClick={() => void handlePickOnboardingFolder()}
-                className="px-2.5 py-1 rounded-lg bg-zinc-100 hover:bg-gradient-to-r from-[#7C3AED] to-[#6366F1] text-zinc-950 font-semibold font-semibold transition"
+                className="px-2.5 py-1 rounded-lg bg-zinc-100 hover:bg-gradient-to-r from-[#7C3AED] to-[#6366F1] text-zinc-950 font-semibold transition"
               >
               </button>
               <button

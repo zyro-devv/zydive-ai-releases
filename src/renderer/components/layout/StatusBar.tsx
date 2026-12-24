@@ -1,8 +1,41 @@
-const APP_VERSION: string = (globalThis as { __APP_VERSION__?: string }).__APP_VERSION__ || "2.1.0";
+﻿const APP_VERSION: string = (globalThis as { __APP_VERSION__?: string }).__APP_VERSION__ || "2.1.0";
 import React, { useEffect, useState } from "react";
 import { Bug, Check, Copy, Plug, RefreshCw } from "lucide-react";
 import { useStudioStore } from "../../store/useStudioStore";
 
+type StatusPillVariant = "default" | "accent" | "success" | "danger";
+
+const STATUS_PILL_BASE =
+  "inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md border font-mono text-[11px]";
+
+const STATUS_PILL_VARIANTS: Record<StatusPillVariant, string> = {
+  default: "bg-studio-bg border-studio-border text-zinc-300",
+  accent: "bg-indigo-500/15 border-indigo-500/35 text-indigo-200",
+  success: "bg-emerald-500/10 border-emerald-500/40 text-emerald-300",
+  danger: "bg-rose-500/10 border-rose-500/40 text-rose-300",
+};
+
+const StatusPill: React.FC<{
+  variant?: StatusPillVariant;
+  title?: string;
+  className?: string;
+  children: React.ReactNode;
+}> = ({ variant = "default", title, className = "", children }) => (
+  <span
+    title={title}
+    className={`${STATUS_PILL_BASE} ${STATUS_PILL_VARIANTS[variant]} ${className}`}
+  >
+    {children}
+  </span>
+);
+
+const StatusDot: React.FC<{ tone: "emerald" | "zinc" | "rose" }> = ({ tone }) => (
+  <span
+    className={`w-1.5 h-1.5 rounded-full ${
+      tone === "emerald" ? "bg-emerald-400" : tone === "rose" ? "bg-rose-400" : "bg-zinc-500"
+    }`}
+  />
+);
 
 export const StatusBar: React.FC = () => {
   const {
@@ -80,52 +113,33 @@ export const StatusBar: React.FC = () => {
   return (
     <footer className="h-7 bg-studio-surface border-t border-studio-border px-3 flex items-center justify-between text-[11px] text-zinc-400 select-none shrink-0 gap-3">
       <div className="flex items-center gap-2 min-w-0">
-        <span className="px-2 py-0.5 rounded-md bg-indigo-500/15 border border-indigo-500/35 text-indigo-200 font-medium">
+        <StatusPill variant="accent" className="font-sans font-medium">
           {`zYDive AI v${appVersion}`}
-        </span>
-        <span className="px-2 py-0.5 rounded-md bg-studio-bg border border-studio-border">
-          Lang: {lang.toUpperCase()}
-        </span>
-        <span className="px-2 py-0.5 rounded-md bg-studio-bg border border-studio-border truncate">
+        </StatusPill>
+        <StatusPill>Lang: {lang.toUpperCase()}</StatusPill>
+        <StatusPill className="truncate">
           {routeLabelMap[settings.aiRouteMode] || "zYDive Core Auto"}
-        </span>
+        </StatusPill>
       </div>
 
       <div className="flex items-center gap-2 shrink-0">
-        <span
-          title={proxyConnected ? "zydive-proxy connected" : "zydive-proxy disconnected"}
-          className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-studio-bg border border-studio-border text-zinc-200"
-        >
-          <span
-            className={`w-1.5 h-1.5 rounded-full ${
-              proxyConnected ? "bg-emerald-400" : "bg-zinc-500"
-            }`}
-          />
+        <StatusPill title={proxyConnected ? "zydive-proxy connected" : "zydive-proxy disconnected"} className="text-zinc-200">
+          <StatusDot tone={proxyConnected ? "emerald" : "zinc"} />
           <span>{usageInfo}</span>
-        </span>
+        </StatusPill>
 
         <button
           type="button"
           onClick={() => setSettingsOpen(true)}
           title="Configure MCP Servers & Studio Tools"
-          className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-studio-bg hover:bg-studio-elevated border border-studio-border text-zinc-300 hover:text-white font-mono transition"
+          className={`${STATUS_PILL_BASE} ${STATUS_PILL_VARIANTS.default} hover:bg-studio-elevated hover:text-white transition`}
         >
           <Plug className="w-3 h-3 text-cyan-400" />
           <span>MCP: {mcpInfo.tools} tools</span>
         </button>
 
-        <div
-          className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md border font-mono ${
-            studioConnected
-              ? "bg-emerald-500/10 border-emerald-500/40 text-emerald-300"
-              : "bg-rose-500/10 border-rose-500/40 text-rose-300"
-          }`}
-        >
-          <span
-            className={`w-1.5 h-1.5 rounded-full ${
-              studioConnected ? "bg-emerald-400" : "bg-rose-400"
-            }`}
-          />
+        <StatusPill variant={studioConnected ? "success" : "danger"} className="font-mono">
+          <StatusDot tone={studioConnected ? "emerald" : "rose"} />
           <span>{studioConnected ? "Studio Connected" : "Studio Disconnected"}</span>
           <button
             type="button"
@@ -137,13 +151,13 @@ export const StatusBar: React.FC = () => {
             <RefreshCw className={`w-2.5 h-2.5 ${reconnecting ? "animate-spin" : ""}`} />
             <span>Reconnect</span>
           </button>
-        </div>
+        </StatusPill>
 
         <button
           type="button"
           onClick={handleCopyShortHwid}
           title="Copy full HWID"
-          className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-studio-bg hover:bg-studio-elevated border border-studio-border font-mono text-zinc-300 transition"
+          className={`${STATUS_PILL_BASE} ${STATUS_PILL_VARIANTS.default} hover:bg-studio-elevated transition`}
         >
           <span>HWID: {shortHwid}</span>
           {copiedHwid ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
@@ -153,7 +167,7 @@ export const StatusBar: React.FC = () => {
           type="button"
           onClick={() => setIssueModalOpen(true)}
           title="Report an issue"
-          className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-studio-bg hover:bg-studio-elevated border border-studio-border text-zinc-300 hover:text-white transition"
+          className={`${STATUS_PILL_BASE} ${STATUS_PILL_VARIANTS.default} hover:bg-studio-elevated hover:text-white transition`}
         >
           <Bug className="w-3 h-3" />
           <span>Report Issue</span>
