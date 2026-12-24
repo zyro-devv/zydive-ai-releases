@@ -67,7 +67,7 @@ export interface ZydiveBridge {
   deleteFile: (folder: string, relPath: string) => Promise<{ tree: FileNode[]; checkpoints: CheckpointMeta[] }>;
   listCheckpoints: (folder: string) => Promise<CheckpointMeta[]>;
   restoreCheckpoint: (folder: string, checkpointId: string) => Promise<{ ok: boolean; tree: FileNode[]; checkpoints: CheckpointMeta[] }>;
-  runAgent: (params: { licenseKey: string; prompt: string; history: ChatHistoryItem[]; workspaceRoot?: string; stack?: string; explicitMode?: "auto" | "code" | "reason" | "fast"; agentMode?: "build" | "plan"; attachments?: AgentImageAttachment[]; temperature?: number; autoContinue?: boolean; isAutoHeal?: boolean; }) => Promise<{ ok: boolean; content?: string; modelUsed?: string; changes?: ParsedFileChange[]; error?: string; }>;
+  runAgent: (params: { licenseKey: string; prompt: string; history: ChatHistoryItem[]; workspaceRoot?: string; stack?: string; explicitMode?: "auto" | "code" | "reason" | "fast"; agentMode?: "build" | "plan"; attachments?: AgentImageAttachment[]; temperature?: number; autoContinue?: boolean; isAutoHeal?: boolean; skillId?: string; }) => Promise<{ ok: boolean; content?: string; modelUsed?: string; changes?: ParsedFileChange[]; error?: string; }>;
   cancelAgent: () => Promise<{ ok: boolean }>;
   onAgentStep: (cb: (step: string) => void) => () => void;
   onAgentChunk: (cb: (accumulated: string) => void) => () => void;

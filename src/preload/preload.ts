@@ -154,6 +154,7 @@ contextBridge.exposeInMainWorld("zydive", {
     temperature?: number;
     autoContinue?: boolean;
     isAutoHeal?: boolean;
+    skillId?: string;
   }) => ipcRenderer.invoke(IPC.agent.run, params),
   cancelAgent: () => ipcRenderer.invoke(IPC.agent.cancel),
   onAgentStep: (cb: (step: string) => void) => {

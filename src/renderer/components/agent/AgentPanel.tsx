@@ -12,6 +12,7 @@ import {
   Compass,
 } from "lucide-react";
 import { useStudioStore } from "../../store/useStudioStore";
+import { SKILLS_CATALOG } from "../../../shared/catalog/skillsCatalog";
 import { AgentImageAttachment, FileNode, ParsedFileChange } from "../../types/window";
 import type { LanguageProfile } from "../../../main/ai/prompts";
 
@@ -119,6 +120,7 @@ export const AgentPanel: React.FC<AgentPanelProps> = ({
   const [rolledBackMsgIds, setRolledBackMsgIds] = useState<Record<string, boolean>>({});
   const [mentionQuery, setMentionQuery] = useState<string | null>(null);
   const [langMenuOpen, setLangMenuOpen] = useState(false);
+  const [selectedSkillId, setSelectedSkillId] = useState<string>("");
 
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -342,6 +344,7 @@ export const AgentPanel: React.FC<AgentPanelProps> = ({
       attachments: currentAttachments,
       temperature: settings.temperature,
       autoContinue: settings.autoContinue,
+      skillId: selectedSkillId || undefined,
     });
 
     setAgentRunning(false, "");
@@ -446,6 +449,19 @@ export const AgentPanel: React.FC<AgentPanelProps> = ({
             </div>
           )}
         </div>
+        <select
+          aria-label="Skill profile"
+          value={selectedSkillId}
+          onChange={(e) => setSelectedSkillId(e.target.value)}
+          className="bg-studio-surface hover:bg-studio-elevated text-zinc-200 border border-studio-hairline rounded-lg px-2 py-1 text-[11px] max-w-[125px] focus:outline-none cursor-pointer"
+        >
+          <option value="">Skill: Default</option>
+          {SKILLS_CATALOG.map((sk) => (
+            <option key={sk.id} value={sk.id}>
+              {sk.name}
+            </option>
+          ))}
+        </select>
       </div>
 
       <div className="flex-1 overflow-y-auto p-3 space-y-3 min-h-0">
