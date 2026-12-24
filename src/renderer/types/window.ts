@@ -5,7 +5,7 @@ export interface FileNode {
   children?: FileNode[];
 }
 export interface CheckpointMeta { id: string; label: string; createdAt: string; fileCount: number; }
-export interface ParsedFileChange { relativePath: string; content: string; action: "create" | "modify"; }
+export interface ParsedFileChange { relativePath: string; content: string; action: "create" | "modify" | "delete"; }
 export interface ChatHistoryItem { role: "user" | "assistant"; content: string; }
 export interface AgentImageAttachment { name: string; mimeType: string; dataUrl: string; }
 
