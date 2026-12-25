@@ -7,13 +7,13 @@ import { pushNotification } from "../NotificationsLayer";
 type StatusPillVariant = "default" | "accent" | "success" | "danger";
 
 const STATUS_PILL_BASE =
-  "inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md border font-mono text-[11px]";
+  "inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[11px]";
 
 const STATUS_PILL_VARIANTS: Record<StatusPillVariant, string> = {
-  default: "bg-studio-bg border-studio-border text-zinc-300",
-  accent: "bg-indigo-500/15 border-indigo-500/35 text-indigo-200",
-  success: "bg-emerald-500/10 border-emerald-500/40 text-emerald-300",
-  danger: "bg-rose-500/10 border-rose-500/40 text-rose-300",
+  default: "text-zinc-400",
+  accent: "text-zinc-300",
+  success: "text-zinc-300",
+  danger: "text-zinc-300",
 };
 
 const StatusPill: React.FC<{
@@ -157,11 +157,11 @@ export const StatusBar: React.FC = () => {
           title="Configure MCP Servers & Studio Tools"
           className={`${STATUS_PILL_BASE} ${STATUS_PILL_VARIANTS.default} hover:bg-studio-elevated hover:text-white transition`}
         >
-          <Plug className="w-3 h-3 text-cyan-400" />
+          <Plug className="w-3 h-3 text-zinc-500" />
           <span>MCP: {mcpInfo.tools} tools</span>
         </button>
 
-        <StatusPill variant={studioConnected ? "success" : "danger"} className="font-mono">
+        <StatusPill variant={studioConnected ? "success" : "danger"} >
           <StatusDot tone={studioConnected ? "emerald" : "rose"} />
           <span>{studioConnected ? "Studio Connected" : "Studio Disconnected"}</span>
           <button

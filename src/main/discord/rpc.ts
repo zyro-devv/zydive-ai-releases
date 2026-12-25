@@ -46,6 +46,7 @@ export class DiscordPresenceManager {
       }
     }
     this.connecting = false;
+        console.warn("[Discord RPC] No IPC pipe (discord-ipc-0..9) responded. Ensure Discord Desktop is open.");
   }
 
   private tryConnectPipe(index: number): Promise<boolean> {

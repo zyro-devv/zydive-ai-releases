@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { toText } from "./lib/toText";
 import { TitleBar } from "./components/layout/TitleBar";
 import { StatusBar } from "./components/layout/StatusBar";
 import { SplashScreen } from "./components/layout/SplashScreen";
@@ -80,7 +81,7 @@ class StudioErrorBoundary extends React.Component<
   render(): React.ReactNode {
     if (this.state.hasError) {
       return (
-        <div className="h-screen w-screen bg-studio-bg text-zinc-100 flex items-center justify-center p-6">
+        <div className="zd-ws h-screen w-screen bg-studio-bg text-zinc-100 flex items-center justify-center p-6">
           <div className="max-w-md w-full rounded-2xl bg-studio-surface border border-studio-danger/40 p-6 space-y-4">
             <h2 className="text-base font-semibold text-white">Do?lo je do neo?ekivane gre?ke</h2>
             <p className="text-xs text-zinc-300 font-mono bg-studio-bg p-3 rounded-xl border border-studio-border break-words">
@@ -92,7 +93,7 @@ class StudioErrorBoundary extends React.Component<
             <button
               type="button"
               onClick={() => this.setState({ hasError: false, message: "" })}
-              className="px-4 py-2 rounded-xl bg-zinc-100 hover:bg-gradient-to-r from-[#7C3AED] to-[#6366F1] text-zinc-950 font-semibold text-xs transition"
+              className="px-4 py-2 rounded-xl bg-zinc-100 hover:bg-white text-zinc-950 font-semibold text-xs transition"
             >
               Nastavi rad
             </button>
@@ -245,7 +246,7 @@ const StudioShell: React.FC = () => {
               <button
                 type="button"
                 onClick={() => void handlePickOnboardingFolder()}
-                className="px-2.5 py-1 rounded-lg bg-zinc-100 hover:bg-gradient-to-r from-[#7C3AED] to-[#6366F1] text-zinc-950 font-semibold transition"
+                className="px-2.5 py-1 rounded-lg bg-zinc-100 hover:bg-white text-zinc-950 font-semibold transition"
               >
               </button>
               <button

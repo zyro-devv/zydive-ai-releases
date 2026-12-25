@@ -13,3 +13,7 @@ _backup_v2_*/
 .zydive/checkpoints/
 zYDive-Project/
 .tmp.*
+
+.backup/
+splash.ps1
+splash.ps1

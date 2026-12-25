@@ -1,4 +1,4 @@
-const APP_VERSION: string = (globalThis as { __APP_VERSION__?: string }).__APP_VERSION__ || "2.1.0";
+const APP_VERSION: string = (globalThis as { __APP_VERSION__?: string }).__APP_VERSION__ || "3.0.0";
 import { create } from "zustand";
 import { LangCode, TRANSLATIONS } from "../i18n/locales";
 import { CheckpointMeta, FileNode } from "../types/window";
@@ -260,7 +260,7 @@ export const useStudioStore = create<StudioState>((set, get) => ({
       licenseKey: key,
       planLabel: meta.plan || "PRO",
       daysLeft: meta.days_left || "Active",
-      usageInfo: `${meta.usage_count ?? 0} / ${meta.daily_limit ?? 500}`,
+      usageInfo: `${meta.usage_count ?? 0} / ${meta.daily_limit ?? 250}`,
       proxyConnected: true,
     });
     void window.zydive?.saveStore({ licenseKey: key });

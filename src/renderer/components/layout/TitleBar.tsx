@@ -9,7 +9,6 @@ import {
   LogOut,
   Download,
   Settings,
-  MessageCircle,
   Check,
   ChevronDown,
 } from "lucide-react";
@@ -17,6 +16,7 @@ import { Volume2, VolumeX, Sparkles } from "lucide-react";
 import { useStudioStore } from "../../store/useStudioStore";
 import { LANGUAGES, LangCode } from "../../i18n/locales";
 import { playSoundCue } from "../../audio/soundSynth";
+import { BrandIcon } from "../icons/BrandIcon";
 import { NotificationBellButton } from "../NotificationsLayer";
 
 export const TitleBar: React.FC = () => {
@@ -86,7 +86,7 @@ export const TitleBar: React.FC = () => {
   const activeLang = LANGUAGES.find((l) => l.code === lang) || LANGUAGES[0];
 
   return (
-    <header className="h-11 bg-studio-surface border-b border-studio-hairline flex items-center justify-between px-3 select-none titlebar-drag shrink-0">
+    <header className="h-12 bg-studio-surface border-b border-studio-hairline flex items-center justify-between px-3 select-none titlebar-drag shrink-0">
       <div className="flex items-center gap-2.5 titlebar-no-drag">
         <div className="flex items-center gap-2">
           <img
@@ -141,7 +141,7 @@ export const TitleBar: React.FC = () => {
           >
             <Download className="w-3 h-3 text-emerald-300" />
             <span>
-              Nova verzija zYDive AI (v{updateBanner.version}) je spremna ? klikni da restartuje? i a?urira?
+              Restartuj i ažuriraj na v{updateBanner.version}
             </span>
           </button>
         )}
@@ -152,7 +152,7 @@ export const TitleBar: React.FC = () => {
           title="Discord"
           className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-studio-bg hover:bg-studio-elevated border border-studio-hairline text-[11px] text-zinc-200 transition"
         >
-          <MessageCircle className="w-3.5 h-3.5 text-zinc-300" />
+          <BrandIcon id="discord" className="w-3.5 h-3.5 text-[#8b95f6]" />
           <span className="hidden md:inline">Discord</span>
         </button>
 

@@ -1,3 +1,4 @@
+import { PluginHub } from "./PluginHub";
 import React, { useEffect, useState } from "react";
 import {
   X,
@@ -31,6 +32,14 @@ interface McpBridgeApi {
   reloadMcp?: () => Promise<{ ok: boolean; servers: McpServerStatusItem[]; tools: Array<{ qualifiedName: string; description: string }> }>;
   getMcpConfig?: () => Promise<{ ok: boolean; configPath: string; content: string }>;
   saveMcpConfig?: (content: string) => Promise<{ ok: boolean; error?: string; statuses?: McpServerStatusItem[] }>;
+}
+
+function DiscordMark({ className = "w-4 h-4" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className={className}>
+      <path d="M20.317 4.369A19.791 19.791 0 0 0 15.885 3a13.66 13.66 0 0 0-.696 1.412 18.27 18.27 0 0 0-6.378 0A13.627 13.627 0 0 0 8.115 3a19.736 19.736 0 0 0-4.432 1.369C.878 8.604.111 12.734.494 16.803a19.916 19.916 0 0 0 5.993 3.048 14.43 14.43 0 0 0 1.286-2.106 12.94 12.94 0 0 1-2.024-.977c.17-.122.337-.249.499-.381 3.908 1.838 8.149 1.838 12.01 0 .163.132.329.259.5.381a12.936 12.936 0 0 1-2.028.978 14.344 14.344 0 0 0 1.287 2.105 19.85 19.85 0 0 0 5.996-3.049c.449-4.713-.766-8.806-3.696-12.433zM8.02 14.335c-1.184 0-2.157-1.085-2.157-2.419 0-1.334.95-2.418 2.157-2.418 1.217 0 2.167 1.095 2.157 2.418 0 1.334-.95 2.419-2.157 2.419zm7.975 0c-1.184 0-2.157-1.085-2.157-2.419 0-1.334.95-2.418 2.157-2.418 1.217 0 2.167 1.095 2.157 2.418 0 1.334-.94 2.419-2.157 2.419z" />
+    </svg>
+  );
 }
 
 export const SettingsModal: React.FC = () => {
@@ -184,8 +193,8 @@ export const SettingsModal: React.FC = () => {
       setMcpConfigText(JSON.stringify(parsed, null, 2));
       setMcpNotice(
         preset.requiresExternalInstall
-          ? `Added '${preset.name}' preset (external tool required). Click Save & Connect MCP.`
-          : `Added '${preset.name}' preset. Click Save & Connect MCP.`
+          ? `Added '${preset.name}' preset (external tool required). Save to connect it.`
+          : `Added '${preset.name}' preset. Save to connect it.`
       );
     } catch {
       setMcpNotice("Fix JSON syntax in editor before adding a preset.");
@@ -238,7 +247,7 @@ export const SettingsModal: React.FC = () => {
 
   return (
     <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 animate-fade-in">
-      <div className="w-full max-w-2xl bg-studio-surface border border-studio-border rounded-2xl shadow-panel overflow-hidden flex flex-col max-h-[85vh]">
+      <div className={`w-full ${tab === "mcp" ? "max-w-5xl h-[85vh]" : "max-w-3xl"} bg-studio-surface border border-studio-border rounded-2xl shadow-panel overflow-hidden flex flex-col max-h-[85vh]`}>
         <div className="px-5 py-3.5 border-b border-studio-border flex items-center justify-between">
           <div className="flex items-center gap-2.5">
             <img
@@ -246,7 +255,7 @@ export const SettingsModal: React.FC = () => {
               alt="zYDive AI"
               className="w-6 h-6 object-contain mix-blend-lighten"
             />
-            <h2 className="text-sm font-semibold text-white">zYDive AI • Settings</h2>
+            <h2 className="text-sm font-semibold text-white">Settings</h2>
           </div>
           <button
             type="button"
@@ -282,7 +291,7 @@ export const SettingsModal: React.FC = () => {
               }`}
             >
               <Plug className="w-3.5 h-3.5 text-emerald-400" />
-              <span>MCP &amp; Bridge</span>
+              <span>Plugins</span>
             </button>
 
             <button
@@ -307,7 +316,7 @@ export const SettingsModal: React.FC = () => {
                   : "text-zinc-400 hover:text-zinc-200"
               }`}
             >
-              <MessageCircle className="w-3.5 h-3.5" />
+              <DiscordMark className="w-3.5 h-3.5" />
               <span>Discord Activity</span>
             </button>
 
@@ -396,183 +405,17 @@ export const SettingsModal: React.FC = () => {
             )}
 
             {tab === "mcp" && (
-              <>
-                <div className="p-3.5 rounded-xl bg-studio-bg border border-studio-border space-y-2.5">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <div className="text-zinc-200 font-medium">
-                        Model Context Protocol (MCP) &amp; Live Studio Bridge
-                      </div>
-                      <div className="text-[11px] text-zinc-500">
-                        Connect external MCP servers (Unity, Roblox, Blender, Unreal, Filesystem, Git) just like Claude.
-                      </div>
-                    </div>
-                    <button
-                      type="button"
-                      disabled={mcpBusy}
-                      onClick={handleReloadMcp}
-                      className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-studio-elevated hover:bg-zinc-800 border border-studio-border text-zinc-200 transition shrink-0"
-                    >
-                      <RefreshCw className={`w-3 h-3 ${mcpBusy ? "animate-spin" : ""}`} />
-                      <span>Reload</span>
-                    </button>
-                  </div>
-
-                  <div className="flex flex-wrap items-center gap-2 text-[11px]">
-                    <span className="px-2 py-0.5 rounded bg-zinc-900 border border-studio-border text-emerald-400 font-mono">
-                      Studio Bridge: 127.0.0.1:48123
-                    </span>
-                    <span className="px-2 py-0.5 rounded bg-zinc-900 border border-studio-border text-zinc-300 font-mono">
-                      Active MCP Tools: {mcpToolsCount}
-                    </span>
-                  </div>
-
-                  {mcpServers.length > 0 && (
-                    <div className="space-y-1 pt-1">
-                      {mcpServers.map((srv) => (
-                        <div
-                          key={srv.name}
-                          className="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-zinc-900/90 border border-studio-border text-[11px]"
-                        >
-                          <div className="flex items-center gap-2">
-                            <span
-                              className={`w-2 h-2 rounded-full ${
-                                srv.connected ? "bg-emerald-400" : "bg-red-400"
-                              }`}
-                            />
-                            <span className="text-zinc-100 font-medium">{srv.name}</span>
-                            <span className="text-zinc-500 font-mono">({srv.command})</span>
-                          </div>
-                          <span className="text-zinc-300 font-mono">
-                            {srv.connected ? `${srv.toolsCount} tools` : srv.error || "disconnected"}
-                          </span>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
-
-                <div className="space-y-2.5">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div>
-                      <div className="text-zinc-200 font-medium">zYDive Plugin Hub &amp; MCP Marketplace</div>
-                      <div className="text-[11px] text-zinc-500">
-                        One-click presets (Roblox, Unity, Godot, UE5, Blender, Sculta 3D external sidecar, FiveM, Supabase, Playwright).
-                      </div>
-                    </div>
-                    <input
-                      type="text"
-                      value={mcpSearch}
-                      onChange={(e) => setMcpSearch(e.target.value)}
-                      placeholder="Search plugins..."
-                      className="w-44 rounded-lg bg-zinc-950 border border-studio-border px-2.5 py-1 text-[11px] text-zinc-100 focus:outline-none focus:border-zinc-500"
-                    />
-                  </div>
-
-                  <div className="flex flex-wrap gap-1.5">
-                    {(["All", ...MCP_CATEGORIES] as const).map((cat) => (
-                      <button
-                        key={cat}
-                        type="button"
-                        onClick={() => setMcpCategory(cat)}
-                        className={`px-2.5 py-1 rounded-lg text-[11px] border transition ${
-                          mcpCategory === cat
-                            ? "bg-studio-elevated text-white border-zinc-500"
-                            : "bg-zinc-950 text-zinc-400 border-studio-border hover:text-zinc-200"
-                        }`}
-                      >
-                        {cat}
-                      </button>
-                    ))}
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-56 overflow-y-auto pr-1">
-                    {MCP_CATALOG.filter((p) => {
-                      const catOk = mcpCategory === "All" || p.category === mcpCategory;
-                      const q = mcpSearch.trim().toLowerCase();
-                      const qOk = !q || p.name.toLowerCase().includes(q) || p.description.toLowerCase().includes(q);
-                      return catOk && qOk;
-                    }).map((preset) => {
-                      const srv = mcpServers.find((s) => s.name === preset.id);
-                      const statusLabel = srv
-                        ? srv.connected
-                          ? "Connected"
-                          : "Disconnected"
-                        : preset.requiresExternalInstall
-                          ? "Not installed"
-                          : "Ready";
-                      const statusColor = srv
-                        ? srv.connected
-                          ? "text-emerald-400"
-                          : "text-amber-400"
-                        : "text-zinc-400";
-                      return (
-                        <div
-                          key={preset.id}
-                          className="p-2.5 rounded-xl bg-zinc-950/90 border border-studio-border flex flex-col justify-between gap-2"
-                        >
-                          <div className="space-y-1">
-                            <div className="flex items-center justify-between gap-2">
-                              <span className="text-zinc-100 font-medium text-xs">{preset.name}</span>
-                              <span className={`text-[10px] font-mono ${statusColor}`}>{statusLabel}</span>
-                            </div>
-                            <p className="text-[11px] text-zinc-400 leading-snug">{preset.description}</p>
-                            {preset.licenseNote && (
-                              <div className="text-[10px] text-amber-300/90 font-mono">{preset.licenseNote}</div>
-                            )}
-                          </div>
-                          <div className="flex items-center justify-between gap-2 pt-1 border-t border-zinc-900">
-                            <span className="text-[10px] text-zinc-500 font-mono truncate">{preset.command}</span>
-                            <button
-                              type="button"
-                              onClick={() => handleAddCatalogPreset(preset)}
-                              className="px-2 py-0.5 rounded-md bg-studio-elevated hover:bg-zinc-800 border border-studio-border text-[11px] text-zinc-100 shrink-0"
-                            >
-                              + Add
-                            </button>
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-
-                  <div className="p-2.5 rounded-xl bg-zinc-950/70 border border-studio-border space-y-1.5">
-                    <div className="text-[11px] text-zinc-300 font-medium">Skills Profiles (0 MB, Agent Prompt)</div>
-                    <div className="flex flex-wrap gap-1.5">
-                      {SKILLS_CATALOG.map((sk) => (
-                        <span
-                          key={sk.id}
-                          title={sk.description}
-                          className="px-2 py-0.5 rounded-md bg-zinc-900 border border-studio-border text-[10px] text-zinc-300"
-                        >
-                          {sk.name}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-
-                  <textarea
-                    value={mcpConfigText}
-                    onChange={(e) => setMcpConfigText(e.target.value)}
-                    rows={9}
-                    spellCheck={false}
-                    className="w-full rounded-xl bg-zinc-950 border border-studio-border p-3 font-mono text-[11px] text-zinc-100 focus:outline-none focus:border-zinc-500"
-                  />
-
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-[11px] text-zinc-300">{mcpNotice}</span>
-                    <button
-                      type="button"
-                      disabled={mcpBusy}
-                      onClick={handleSaveMcp}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white font-semibold shadow-glow transition shrink-0"
-                    >
-                      <Save className="w-3.5 h-3.5" />
-                      <span>Save &amp; Connect MCP</span>
-                    </button>
-                  </div>
-                </div>
-              </>
+              <PluginHub
+                servers={mcpServers}
+                toolsCount={mcpToolsCount}
+                configText={mcpConfigText}
+                onConfigChange={setMcpConfigText}
+                onAdd={handleAddCatalogPreset}
+                onSave={handleSaveMcp}
+                onReload={handleReloadMcp}
+                busy={mcpBusy}
+                notice={mcpNotice}
+              />
             )}
 
             {tab === "workspace" && (
@@ -651,7 +494,7 @@ export const SettingsModal: React.FC = () => {
                   onClick={() => window.zydive.openExternal("https://discord.gg/EDw29bfazJ")}
                   className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white font-medium transition"
                 >
-                  <MessageCircle className="w-4 h-4" />
+                  <DiscordMark className="w-4 h-4" />
                   <span>Open Official zYDive Discord</span>
                 </button>
               </>

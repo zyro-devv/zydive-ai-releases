@@ -6,11 +6,11 @@ module.exports = {
     extend: {
       colors: {
         studio: {
-          bg: "#09090b",
-          surface: "#111114",
-          elevated: "#18181c",
-          border: "#27272a",
-          accent: "#6366f1",
+          bg: "rgb(var(--s-bg, 9 9 11) / <alpha-value>)",
+          surface: "rgb(var(--s-surface, 17 17 20) / <alpha-value>)",
+          elevated: "rgb(var(--s-elevated, 24 24 28) / <alpha-value>)",
+          border: "rgb(var(--s-border, 39 39 42) / <alpha-value>)",
+          accent: "rgb(var(--s-accent, 99 102 241) / <alpha-value>)",
           accentGlow: "#818cf8",
           hairline: "rgba(255, 255, 255, 0.06)",
           muted: "#71717a",

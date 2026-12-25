@@ -94,3 +94,28 @@
   transition-duration: 0.01ms !important;
   scroll-behavior: auto !important;
 }
+
+@keyframes zdDraw {
+  to { stroke-dashoffset: 0; }
+}
+
+/* Workspace tokens: scoped, so sign-in and splash are unaffected */
+.zd-ws {
+  --s-bg: 13 14 16;
+  --s-surface: 18 19 22;
+  --s-elevated: 26 28 32;
+  --s-border: 39 42 48;
+  --s-accent: 124 134 232;
+  --studio-bg: #0d0e10;
+  --studio-surface: #121316;
+  --studio-border: #272a30;
+  --zd-text-dim: #9a9fa9;
+  --zd-ok: #6fbf96;
+  --zd-error: #e0868d;
+}
+.zd-ws :focus-visible { outline: 2px solid rgb(var(--s-accent)); outline-offset: 1px; }
+.zd-ws .shadow-glow { box-shadow: none; }
+.zd-card { background: rgb(var(--s-surface)); border: 1px solid rgb(var(--s-border)); border-radius: 10px; }
+.zd-btn { border: 1px solid rgb(var(--s-border)); border-radius: 8px; padding: 6px 12px; color: #e8e9ec; }
+.zd-btn:hover { background: rgb(var(--s-elevated)); }
+.zd-btn:disabled { opacity: .5; }

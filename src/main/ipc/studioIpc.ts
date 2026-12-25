@@ -69,8 +69,40 @@ export function registerStudioIpc(): void {
     } catch (err) { return errResult(requestId, "OPEN_EXTERNAL_FAILED", "Check the system default browser.", err instanceof Error ? err.message : String(err)); }
   });
 
-  ipcMain.handle(IPC.studio.reportIssue, async (_e, _payload: unknown): Promise<IpcResult<ReportIssueData>> => {
+  ipcMain.handle(IPC.studio.reportIssue, async (_e, payload: unknown): Promise<IpcResult<ReportIssueData>> => {
     const requestId = newRequestId();
-    return errResult(requestId, "NOT_IMPLEMENTED", "Issue reporting endpoint will be wired in Phase 2.", "Report Issue is not yet implemented in this build.");
+    try {
+      const bodyObj = (payload && typeof payload === "object") ? (payload as Record<string, unknown>) : {};
+      const title = String(bodyObj.title ?? bodyObj.summary ?? "").trim();
+      const description = String(bodyObj.description ?? bodyObj.details ?? "").trim();
+      if (!title || !description) {
+        return errResult(requestId, "INVALID_REPORT", "Enter a short summary and details.", "Missing title or description.");
+      }
+      const workerBase = String(
+        process.env.ZYDIVE_WORKER_URL ||
+        process.env.VITE_WORKER_URL ||
+        "https://zydive-proxy.zyro-devv.workers.dev"
+      ).replace(/\/+$/, "");
+      const hwid = String(bodyObj.hwid || process.env.ZYDIVE_HWID || "desktop").trim();
+      const res = await fetch(`${workerBase}/report-issue`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-HWID": hwid
+        },
+        body: JSON.stringify({
+          summary: title,
+          details: description,
+          version: "3.0.0"
+        }),
+        signal: AbortSignal.timeout(15000)
+      });
+      if (!res.ok) {
+        return errResult(requestId, "REPORT_FAILED", "Try again later.", `HTTP ${res.status}`);
+      }
+      return okResult(requestId, { ok: true, sent: true } as unknown as ReportIssueData);
+    } catch (err) {
+      return errResult(requestId, "REPORT_NETWORK_ERROR", "Check your connection and Worker CORS.", err instanceof Error ? err.message : String(err));
+    }
   });
 }

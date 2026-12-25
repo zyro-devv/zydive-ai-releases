@@ -1,4 +1,4 @@
-const APP_VERSION: string = (globalThis as { __APP_VERSION__?: string }).__APP_VERSION__ || "2.1.0";
+const APP_VERSION: string = (globalThis as { __APP_VERSION__?: string }).__APP_VERSION__ || "3.0.0";
 import React, { useState } from "react";
 import { X, Sparkles, Bug, CheckCircle2, Command, FolderOpen, Archive, Terminal, Plus } from "lucide-react";
 import { useStudioStore } from "../../store/useStudioStore";
@@ -41,7 +41,7 @@ export const WhatsNewModal: React.FC = () => {
           <button
             type="button"
             onClick={() => setWhatsNewOpen(false)}
-            className="px-4 py-1.5 rounded-xl bg-zinc-100 hover:bg-gradient-to-r from-[#7C3AED] to-[#6366F1] text-zinc-950 font-semibold text-xs font-semibold transition"
+            className="px-4 py-1.5 rounded-xl bg-zinc-100 hover:bg-white text-zinc-950 font-semibold text-xs font-semibold transition"
           >
             Continue to zYDive AI
           </button>
@@ -57,6 +57,7 @@ export const IssueReportModal: React.FC = () => {
   const [description, setDescription] = useState("");
   const [sending, setSending] = useState(false);
   const [statusMsg, setStatusMsg] = useState("");
+  const [failure, setFailure] = useState("");
 
   if (!issueModalOpen) return null;
 
@@ -65,6 +66,7 @@ export const IssueReportModal: React.FC = () => {
     if (!title.trim() || !description.trim()) return;
     setSending(true);
     setStatusMsg("");
+    setFailure("");
     try {
       const res = await window.zydive.submitIssueReport({
         title: title.trim(),
@@ -74,7 +76,7 @@ export const IssueReportModal: React.FC = () => {
         workspace: workspaceRoot || "No Project",
       });
       if (res.ok) {
-        setStatusMsg("Sent to zYDive support channel.");
+        setStatusMsg("Report sent to zYDive support.");
         setTitle("");
         setDescription("");
         setTimeout(() => {
@@ -82,10 +84,11 @@ export const IssueReportModal: React.FC = () => {
           setIssueModalOpen(false);
         }, 1200);
       } else {
-        setStatusMsg((typeof res.error === "string" ? res.error : res.error?.message) || "Failed to send report.");
+        const err = res.error as unknown as string | { message?: string; details?: unknown; detail?: unknown } | undefined;
+        setFailure(typeof err === "string" ? err : [err?.details ?? err?.detail, err?.message].filter((v) => typeof v === "string").join(". ") || "Unknown error");
       }
-    } catch {
-      setStatusMsg("Network error while sending report.");
+    } catch (err) {
+      setFailure(err instanceof Error ? err.message : String(err));
     } finally {
       setSending(false);
     }
@@ -133,6 +136,14 @@ export const IssueReportModal: React.FC = () => {
             />
           </div>
 
+          {failure && (
+            <div role="alert" className="zd-card p-3 space-y-1">
+              <div className="font-medium text-[color:var(--zd-error,#e0868d)]">Report was not sent</div>
+              <p className="text-zinc-400">Your text is still here. Check your connection and send it again.</p>
+              <code className="block break-words text-[11px] text-zinc-500">{failure}</code>
+            </div>
+          )}
+
           {statusMsg && (
             <div className="flex items-center gap-1.5 text-zinc-200 text-[11px]">
               <CheckCircle2 className="w-3.5 h-3.5" />
@@ -151,7 +162,7 @@ export const IssueReportModal: React.FC = () => {
             <button
               type="submit"
               disabled={sending}
-              className="px-4 py-2 rounded-xl bg-zinc-100 hover:bg-gradient-to-r from-[#7C3AED] to-[#6366F1] text-zinc-950 font-semibold font-semibold disabled:opacity-50 transition"
+              className="px-4 py-2 rounded-xl bg-zinc-100 hover:bg-white text-zinc-950 font-semibold font-semibold disabled:opacity-50 transition"
             >
               {sending ? "Sending..." : "Send Report"}
             </button>

@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import { toText } from "../../lib/toText";
 import {
   Send,
   Square,
@@ -85,6 +86,20 @@ async function compressImageDataUrl(dataUrl: string, maxWidth = 1280): Promise<s
   });
 }
 
+function formatAgentError(err: unknown): string {
+  if (typeof err === "string") return err.trim() || "Failed to generate response.";
+  if (err && typeof err === "object") {
+    const o = err as Record<string, unknown>;
+    if (typeof o.message === "string" && o.message.trim()) return o.message.trim();
+    if (o.error && typeof o.error === "object" && typeof (o.error as Record<string, unknown>).message === "string") {
+      return String((o.error as Record<string, unknown>).message).trim();
+    }
+    if (typeof o.error === "string" && o.error.trim()) return o.error.trim();
+    if (typeof o.chunk === "string" && o.chunk.trim()) return o.chunk.trim();
+  }
+  return "Failed to generate response.";
+}
+
 export const AgentPanel: React.FC<AgentPanelProps> = ({
   externalPrompt,
   externalStack,
@@ -151,7 +166,7 @@ export const AgentPanel: React.FC<AgentPanelProps> = ({
   useEffect(() => {
     const offStep = window.zydive.onAgentStep((step) => {
       if (useStudioStore.getState().isGenerating) {
-        useStudioStore.getState().setAgentRunning(true, step);
+        useStudioStore.getState().setAgentRunning(true, typeof step === 'string' ? step : toText(step));
       }
     });
     const offChunk = window.zydive.onAgentChunk((acc) => {
@@ -361,10 +376,11 @@ export const AgentPanel: React.FC<AgentPanelProps> = ({
     });
 
     setAgentRunning(false, "");
-    if (res.ok) {
-      const parts = (usageInfo || "0 / 500").split("/");
-      const cur = parseInt(parts[0] || "0", 10) || 0;
-      const lim = parseInt(parts[1] || "500", 10) || 500;
+    const runOk = Boolean(res.ok && (res.data?.ok ?? true));
+    if (runOk) {
+      const parts = (usageInfo || "0 / 250").split("/");
+      const cur = parseInt((parts[0] || "0").trim(), 10) || 0;
+      const lim = parseInt((parts[1] || "250").trim(), 10) || 250;
       setUsageCount(cur + 1, lim);
     }
 
@@ -372,7 +388,7 @@ export const AgentPanel: React.FC<AgentPanelProps> = ({
       appendMessage({
         id: `e-${Date.now()}`,
         role: "assistant",
-        content: `Error: ${typeof res.error === "string" ? res.error : JSON.stringify(res.error || "Failed to generate response.")}`,
+        content: `Error: ${formatAgentError(res.error)}`,
         timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
       });
       return;
@@ -579,7 +595,7 @@ export const AgentPanel: React.FC<AgentPanelProps> = ({
 
         {isGenerating && (
           <div className="rounded-2xl p-3 bg-studio-bg border border-studio-hairline text-xs text-zinc-200 space-y-1.5">
-            <div className="text-[11px] text-zinc-400">{agentStep || t("verifying")}</div>
+            <div className="text-[11px] text-zinc-400">{toText(agentStep) || t("verifying")}</div>
             {streamingText && (
               <div className="whitespace-pre-wrap break-words font-mono text-[11px] text-zinc-300 max-h-60 overflow-y-auto">
                 {streamingText}
@@ -720,7 +736,7 @@ export const AgentPanel: React.FC<AgentPanelProps> = ({
               <button
                 type="button"
                 onClick={() => void handleSend()}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-zinc-100 hover:bg-gradient-to-r from-[#7C3AED] to-[#6366F1] text-zinc-950 font-semibold text-xs transition"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-zinc-100 hover:bg-white text-zinc-950 font-semibold text-xs transition"
               >
                 <Send className="w-3 h-3" />
                 <span>{agentMode === "plan" ? t("planBtn") : t("send")}</span>

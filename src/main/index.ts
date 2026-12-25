@@ -1,4 +1,4 @@
-import { app, BrowserWindow, ipcMain, shell, dialog, session } from "electron";
+import {app, BrowserWindow, ipcMain, shell, dialog, session, Menu} from "electron";
 import path from "path";
 import fs from "fs";
 import { trayController } from "./tray";
@@ -37,7 +37,10 @@ function getAppIconPath(): string {
 }
 
 function createWindow(): void {
+  Menu.setApplicationMenu(null);
   mainWindow = new BrowserWindow({
+    frame: false,
+    autoHideMenuBar: true,
     width: 1280,
     height: 820,
     minWidth: 1024,
@@ -67,7 +70,7 @@ function createWindow(): void {
 
   // Block navigation away from the app (dev server or file://)
   mainWindow.webContents.on("will-navigate", (event, url) => {
-    const devUrl = process.env["ELECTRON_RENDERER_URL"];
+    const devUrl = process.env["ELECTRON_RENDERER_URL"] || process.env["VITE_DEV_SERVER_URL"];
     const allowed = isDev && devUrl ? url.startsWith(devUrl) : url.startsWith("file://");
     if (!allowed) {
       event.preventDefault();
@@ -83,7 +86,9 @@ function createWindow(): void {
     mainWindow.loadURL(process.env["ELECTRON_RENDERER_URL"]);
     mainWindow.webContents.openDevTools({ mode: "detach" });
   } else {
-    mainWindow.loadFile(path.join(__dirname, "../renderer/index.html"));
+    const distHtml = path.resolve(app.getAppPath(), "dist/index.html");
+    const fallbackHtml = path.join(__dirname, "../renderer/index.html");
+    mainWindow.loadFile(fs.existsSync(distHtml) ? distHtml : fallbackHtml);
   }
 }
 

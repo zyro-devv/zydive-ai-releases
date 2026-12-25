@@ -423,7 +423,7 @@ export const FileExplorer: React.FC = () => {
             <button
               type="button"
               onClick={handleCreateProject}
-              className="w-full px-3 py-1.5 rounded-lg bg-zinc-100 hover:bg-gradient-to-r from-[#7C3AED] to-[#6366F1] text-zinc-950 font-semibold text-xs font-medium transition"
+              className="w-full px-3 py-1.5 rounded-lg bg-zinc-100 hover:bg-white text-zinc-950 font-semibold text-xs font-medium transition"
             >
               {t("createNewProject")}
             </button>
@@ -563,7 +563,7 @@ export const FileExplorer: React.FC = () => {
               <button
                 type="submit"
                 disabled={creatingProject}
-                className="px-3.5 py-1.5 rounded-lg bg-zinc-100 hover:bg-gradient-to-r from-[#7C3AED] to-[#6366F1] text-zinc-950 font-semibold text-xs font-medium transition disabled:opacity-50"
+                className="px-3.5 py-1.5 rounded-lg bg-zinc-100 hover:bg-white text-zinc-950 font-semibold text-xs font-medium transition disabled:opacity-50"
               >
                 {creatingProject ? "Creating..." : "Create Project"}
               </button>

@@ -114,7 +114,7 @@ export const DiffViewer: React.FC = () => {
           <button
             type="button"
             onClick={() => void handleApplyAll()}
-            className="inline-flex items-center gap-1 px-3 py-1 rounded-lg bg-zinc-100 hover:bg-gradient-to-r from-[#7C3AED] to-[#6366F1] text-zinc-950 font-semibold text-xs font-semibold transition"
+            className="inline-flex items-center gap-1 px-3 py-1 rounded-lg bg-zinc-100 hover:bg-white text-zinc-950 font-semibold text-xs font-semibold transition"
           >
             <Check className="w-3.5 h-3.5" />
             <span>Accept All</span>
@@ -153,7 +153,7 @@ export const DiffViewer: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => void handleAcceptSingle(item)}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-zinc-100 hover:bg-gradient-to-r from-[#7C3AED] to-[#6366F1] text-zinc-950 font-semibold text-[11px] font-semibold transition"
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-zinc-100 hover:bg-white text-zinc-950 font-semibold text-[11px] font-semibold transition"
                   >
                     <Check className="w-3 h-3" />
                     <span>Accept</span>
