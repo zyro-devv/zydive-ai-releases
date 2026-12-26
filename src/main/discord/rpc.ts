@@ -113,6 +113,7 @@ export class DiscordPresenceManager {
     if (stateText) this.lastState = stateText;
 
     if (!this.enabled || !this.socket || !this.connected) return;
+    const sock = this.socket;
     try {
       const payload = {
         cmd: "SET_ACTIVITY",
@@ -138,9 +139,19 @@ export class DiscordPresenceManager {
         },
         nonce: crypto.randomUUID(),
       };
-      this.socket.write(encodePacket(OP_FRAME, payload));
-    } catch {
-      // Ignorisi
+      sock.write(encodePacket(OP_FRAME, payload));
+    } catch (err) {
+      const code = (err as NodeJS.ErrnoException)?.code;
+      const msg = err instanceof Error ? err.message : String(err);
+      if (code === "EPIPE" || code === "ECONNRESET" || code === "ERR_STREAM_WRITE_AFTER_END") {
+        if (this.socket === sock) {
+          this.socket = null;
+          this.connected = false;
+        }
+        console.warn(`[DiscordRPC] write failed (${code}) — reset`);
+      } else {
+        console.warn(`[DiscordRPC] write failed: ${msg}`);
+      }
     }
   }
 
